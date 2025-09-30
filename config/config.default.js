@@ -1,5 +1,3 @@
-const config = {
-    env: "default",
+module.exports = {
+  env: "default",
 };
-
-module.exports = config;

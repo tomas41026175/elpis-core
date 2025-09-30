@@ -1,9 +1,9 @@
 const Koa = require("koa");
 const path = require("path");
-// const { sep } = path; // for other os
+const { sep } = path;
 const env = require("./env");
 
-const middleWareLoader = require("./loader/middleware");
+const middlewareLoader = require("./loader/middleware");
 const routerSchemaLoader = require("./loader/router-schema");
 const routerLoader = require("./loader/router");
 const controllerLoader = require("./loader/controller");
@@ -11,57 +11,73 @@ const serviceLoader = require("./loader/service");
 const extendLoader = require("./loader/extend");
 const configLoader = require("./loader/config");
 
+/**
+ * Elpis Core Framework
+ * 
+ * Main application framework that initializes and configures a Koa-based
+ * web application with modular architecture.
+ * 
+ * @module elpis-core
+ */
 module.exports = {
   /**
-   * @param {Object} options - The options for the server
-   * @param {string} options.homePage - The home page of the server
+   * Start Elpis Application
+   * 
+   * Initializes the Koa application and loads all necessary modules
+   * in the correct order.
+   * 
+   * @param {Object} options - Application configuration options
+   * @param {string} options.homePage - Default home page URL
+   * @param {number} options.port - Server port (default: 8080)
+   * @param {string} options.host - Server host (default: "0.0.0.0")
+   * @returns {void}
+   * 
+   * @example
+   * const elpis = require('./elpis-core');
+   * elpis.start({ port: 3000, homePage: '/dashboard' });
    */
   start: (options = {}) => {
-    // create app
+    // Step 1: Create Koa application instance
     const app = new Koa();
-
     app.options = options;
 
+    // Step 2: Set up application paths
     app.baseDir = process.cwd();
-
     app.businessPath = path.resolve(app.baseDir, `app`);
 
-    // env
+    // Step 3: Initialize environment configuration
     app.env = env();
     console.log(`-- [start] env: ${app.env.get()} --`);
 
-    // load all modules
+    // Step 4: Define module loading order
+    // Note: Order is important for proper initialization
     const loaders = [
-      { loader: middleWareLoader, name: "middleware" },
+      { loader: middlewareLoader, name: "middleware" },
       { loader: routerSchemaLoader, name: "router schema" },
       { loader: controllerLoader, name: "controller" },
       { loader: serviceLoader, name: "service" },
       { loader: configLoader, name: "config" },
       { loader: extendLoader, name: "extend" },
-      // router must be the last one
+      // Router must be loaded last to ensure all dependencies are ready
       { loader: routerLoader, name: "router" },
     ];
 
+    // Step 5: Load all modules in sequence
     loaders.forEach(({ loader, name }) => {
       loader(app);
 
+      // Special handling for middleware loading
       if (name === "middleware") {
         try {
-          require(path.resolve(
-            app.businessPath,
-            `${sep}middlewares`,
-            "index.js"
-          ))(app);
-          console.log("-- [start] load appMiddleware loaded --");
+          require(path.resolve(app.businessPath, `middleware.js`))(app);
+          console.log("-- [start] global appMiddleware loaded --");
         } catch (error) {
-          console.error(`-- [exception] there is no middleware file --`);
+          console.error(`-- [exception] there is no global middleware file --`);
         }
       }
-
-      console.log(`-- [start] ${name} loaded --`);
     });
 
-    // start server
+    // Step 6: Start HTTP server
     try {
       const port = options.port || process.env.PORT || 8080;
       const host = options.host || process.env.IP || "0.0.0.0";

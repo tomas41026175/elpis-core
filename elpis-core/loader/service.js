@@ -16,13 +16,13 @@ const { sep } = path;
 module.exports = (app) => {
   // load all files in service
   // app/service/**/**.js
-  const servicePath = path.resolve(app.businessPath, `${sep}service`);
-  const filter = glob.sync("**/*.js", { cwd: servicePath, absolute: true });
+  const servicePath = path.resolve(app.businessPath, `.${sep}service`);
+  const fileList = glob.sync(path.resolve(servicePath, `.${sep}**${sep}**.js`));
 
   const service = {};
 
   // load all fileDir in service
-  filter.forEach((file) => {
+  fileList.forEach((file) => {
     // get file name
     let name = path.resolve(file);
 
@@ -43,7 +43,9 @@ module.exports = (app) => {
     for (let i = 0; i < names.length; i++) {
       if (i === names.length - 1) {
         // file
-        tempService[names[i]] = require(path.resolve(file))(app);
+        const ServiceClass = require(path.resolve(file))(app);
+        // instance ServiceClass
+        tempService[names[i]] = new ServiceClass();
       } else {
         if (!tempService[names[i]]) {
           tempService[names[i]] = {};

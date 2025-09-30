@@ -4,37 +4,51 @@ const { sep } = path;
 const KoaRouter = require("koa-router");
 
 /**
- * router loader
- * @param {import('koa').Application} app
- *
- * load all router that in app/router, register to app.router
+ * Router Loader
+ * 
+ * Dynamically loads all router files from the app/router directory
+ * and registers them with the Koa application.
+ * 
+ * @param {import('koa').Application} app - Koa application instance
+ * @returns {void}
+ * 
+ * @example
+ * // Router file structure:
+ * // app/router/
+ * //   ├── project.js
+ * //   └── view.js
+ * // 
+ * // Each router file should export:
+ * // module.exports = (app, router) => {
+ * //   router.get('/api/endpoint', controller.method);
+ * // };
  */
-
 module.exports = (app) => {
-  // find router file path
-  const routerPath = path.resolve(app.businessPath, `${sep}router`);
+  // Step 1: Define router directory path
+  const routerPath = path.resolve(app.businessPath, `.${sep}router`);
 
-  // instantiate router
+  // Step 2: Create router instance
   const router = new KoaRouter();
 
-  // register all router
-  const fileList = glob.sync("**/*.js", { cwd: routerPath, absolute: true });
+  // Step 3: Load and register all router files
+  const fileList = glob.sync(path.resolve(routerPath, `.${sep}**${sep}**.js`));
   fileList.forEach((file) => {
-    // module.exports = (app, router) => {
-    //  router.get(xxxx/x/x/x/xx)
-    //  ...
-    // }
-    require(path.resolve(file))(app, router);
+    try {
+      // Each router file should export a function that receives (app, router)
+      require(path.resolve(file))(app, router);
+    } catch (error) {
+      console.log(`Failed to load router: ${file}`, error.message);
+    }
   });
 
-  // common router
+  // Step 4: Add catch-all route for unmatched requests
   router.get("*", (ctx, next) => {
     ctx.status = 302;
     ctx.redirect(`${app?.options?.homePage ?? "/"}`);
     next();
   });
 
-  // register all router to app
+  // Step 5: Register router with Koa application
   app.use(router.routes());
   app.use(router.allowedMethods());
 };

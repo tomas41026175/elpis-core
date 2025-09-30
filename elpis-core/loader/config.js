@@ -1,6 +1,5 @@
 const path = require("path");
 const { sep } = path;
-// const glob = require("fast-glob");
 
 /**
  * config loader
@@ -17,7 +16,7 @@ const { sep } = path;
  */
 module.exports = (app) => {
   // find config file
-  const configPath = path.resolve(app.baseDir, `${sep}config`);
+  const configPath = path.resolve(app.baseDir, `.${sep}config`);
 
   // get default config file
   let defaultConfig = {};

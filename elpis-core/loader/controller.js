@@ -16,12 +16,12 @@ const { sep } = path;
 module.exports = (app) => {
   // load all files in controller
   // app/controller/**/**.js
-  const controllerPath = path.resolve(app.businessPath, `${sep}controller`);
-  const filter = glob.sync("**/*.js", { cwd: controllerPath, absolute: true });
+  const controllerPath = path.resolve(app.businessPath, `.${sep}controller`);
+  const fileList = glob.sync(path.resolve(controllerPath, `.${sep}**${sep}**.js`));
   const controller = {};
 
   // load all fileDir in controller
-  filter.forEach((file) => {
+  fileList.forEach((file) => {
     // get file name
     let name = path.resolve(file);
 
@@ -41,8 +41,10 @@ module.exports = (app) => {
 
     for (let i = 0; i < names.length; i++) {
       if (i === names.length - 1) {
-        // file
-        tempController[names[i]] = require(path.resolve(file))(app);
+        // load file
+        const ControllerClass = require(path.resolve(file))(app);
+        // instance ControllerClass
+        tempController[names[i]] = new ControllerClass();
       } else {
         if (!tempController[names[i]]) {
           tempController[names[i]] = {};

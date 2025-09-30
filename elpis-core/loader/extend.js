@@ -15,12 +15,12 @@ const { sep } = path;
 module.exports = (app) => {
   // load all files in controller
   // app/extend/**.js
-  const controllerPath = path.resolve(app.businessPath, `${sep}extend`);
-  const filter = glob.sync("**/*.js", { cwd: controllerPath, absolute: true });
+  const controllerPath = path.resolve(app.businessPath, `.${sep}extend`);
+  const fileList = glob.sync(path.resolve(controllerPath, `.${sep}**${sep}**.js`));
   const extend = {};
 
   // load all fileDir in extend, add to app.extend
-  filter.forEach((file) => {
+  fileList.forEach((file) => {
     // get file name
     let name = path.resolve(file);
 
@@ -34,13 +34,15 @@ module.exports = (app) => {
     // replace "-" to "camel case"
     name = name.replace(/[-_][a-z]/gi, (s) => s.substring(1).toUpperCase());
 
-    // filter extended file
+    // filter extended file ( duplicate name )
     for (const key in app) {
       if (key === name) {
         console.log(`[extended load error] name: ${name} already in app`);
         return;
       }
     }
+    // register extend for app
+    app[name] = require(path.resolve(file))(app);
   });
 
   app.extend = extend;

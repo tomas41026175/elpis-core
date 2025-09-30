@@ -3,44 +3,55 @@ const path = require("path");
 const { sep } = path;
 
 /**
- * @param {import('koa').Application} app
- * base on json-schema & ajv, to validate the router schema, use with api-params-verify
- * load all router schema, can be used in `app.routerSchema.${dir}.${file}`
- * example:
- * app/router-schema
- *   |-- custom-module
- *      |-- custom-router-schema.js
- *  => app.routerSchema.custom-module.customRouterSchema
- * app/router-schema/**.js
- *
- * output:
- * app.routerSchemaRouter = {
- *   `${api1}`: ${jsonSchema},
- *   `${api2}`: ${jsonSchema},
- *   ...
- * }
+ * Router Schema Loader
+ * 
+ * Loads JSON schema definitions from the app/router-schema directory
+ * for API parameter validation. Works in conjunction with api-params-verify middleware.
+ * 
+ * @param {import('koa').Application} app - Koa application instance
+ * @returns {void}
+ * 
+ * @example
+ * // Schema file structure:
+ * // app/router-schema/
+ * //   ├── project.js
+ * //   └── user.js
+ * // 
+ * // Each schema file should export:
+ * // module.exports = {
+ * //   'api/project/list': {
+ * //     get: {
+ * //       query: { type: 'object', properties: {...}, required: [...] }
+ * //     }
+ * //   }
+ * // };
  */
-
 module.exports = (app) => {
-  // load all files in app/router-schema/**/**.js
+  // Step 1: Define router schema directory path
   const routerSchemaPath = path.resolve(
     app.businessPath,
-    `${sep}router-schema`
+    `.${sep}router-schema`
   );
-  const filter = glob.sync("**/*.js", {
-    cwd: routerSchemaPath,
-    absolute: true,
+  const fileList = glob.sync(
+    path.resolve(routerSchemaPath, `.${sep}**${sep}**.js`)
+  );
+
+  // Step 2: Load and merge all schema definitions
+  let routerSchema = {};
+  fileList.forEach((file) => {
+    try {
+      const schemaModule = require(path.resolve(file));
+      routerSchema = {
+        ...routerSchema,
+        ...schemaModule,
+      };
+      console.log(`Loaded router schema: ${file}`);
+    } catch (error) {
+      console.log(`Failed to load router schema: ${file}`, error.message);
+    }
   });
 
-  const routerSchema = {};
-
-  // register all router-schema to app.routerSchema
-  filter.forEach((file) => {
-    routerSchema = {
-      ...routerSchema,
-      ...require(path.resolve(file)),
-    };
-  });
-
+  // Step 3: Attach schema to app instance
   app.routerSchema = routerSchema;
+  console.log(`Available schemas:`, Object.keys(routerSchema));
 };

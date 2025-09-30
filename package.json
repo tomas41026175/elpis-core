@@ -6,7 +6,13 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint --quiet --ext .js,.vue .",
-    "start": "node index.js"
+    "start": "node index.js",
+    "dev": "_ENV=local nodemon index.js",
+    "beta": "_ENV=beta nodemon index.js",
+    "production": "_ENV=production nodemon index.js",
+    "dev:win": "set _ENV=local && nodemon  index.js",
+    "beta:win": "set _ENV=beta && nodemon index.js",
+    "production:win": "set _ENV=production && nodemon index.js"
   },
   "keywords": [],
   "author": "Tomas_Chang",

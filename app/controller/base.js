@@ -1,32 +1,39 @@
 /**
  * Base Controller
- * 
+ *
  * Provides common functionality for all controllers including standardized
  * response methods for success and error cases.
- * 
+ *
  * @param {import('koa').Application} app - Koa application instance
- * @returns {class} BaseController class
+ * @returns {typeof BaseController} BaseController class, extended by other controllers
  */
 module.exports = (app) => {
-  return class BaseController {
+  /**
+   * Parent class of every controller; not mounted on its own route.
+   *
+   * @class
+   */
+  class BaseController {
     /**
      * Initialize base controller with app instance and configuration
      */
     constructor() {
+      /** @type {import('koa').Application} */
       this.app = app;
+      /** @type {object} Merged config, see config loader */
       this.config = app.config;
     }
 
     /**
      * Send Success Response
-     * 
+     *
      * Standardizes success response format across all API endpoints.
-     * 
+     *
      * @param {import('koa').Context} ctx - Koa context object
-     * @param {object} data - Core response data
-     * @param {object} metaData - Additional metadata (optional)
+     * @param {*} data - Core response data (object, array, ...)
+     * @param {object} [metaData={}] - Additional metadata, e.g. pagination
      * @returns {void}
-     * 
+     *
      * @example
      * this.success(ctx, { users: [...] }, { total: 100 });
      * // Returns: { success: true, data: {...}, metaData: {...} }
@@ -42,14 +49,15 @@ module.exports = (app) => {
 
     /**
      * Send Error Response
-     * 
+     *
      * Standardizes error response format across all API endpoints.
-     * 
+     * The HTTP status is left as is; the error is carried by `code`.
+     *
      * @param {import('koa').Context} ctx - Koa context object
      * @param {string} message - Error message
-     * @param {number} code - Error code
+     * @param {number} code - Business error code
      * @returns {void}
-     * 
+     *
      * @example
      * this.fail(ctx, "User not found", 404);
      * // Returns: { success: false, message: "...", code: 404 }
@@ -61,5 +69,7 @@ module.exports = (app) => {
         code,
       };
     }
-  };
+  }
+
+  return BaseController;
 };

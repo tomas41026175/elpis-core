@@ -5,17 +5,25 @@
  * Inherits from BaseService for common functionality.
  * 
  * @param {import('koa').Application} app - Koa application instance
- * @returns {class} ProjectService class
+ * @returns {typeof ProjectService} ProjectService class (instantiated by the service loader)
  */
 module.exports = (app) => {
   const BaseService = require("./base")(app);
-  return class ProjectService extends BaseService {
+
+  /**
+   * Project data access. Mounted as `app.service.project`.
+   *
+   * @class
+   * @extends BaseService
+   */
+  class ProjectService extends BaseService {
     /**
      * Get Project List
-     * 
+     *
      * Retrieves a list of all projects with their details.
-     * 
-     * @returns {Promise<Array>} Array of project objects
+     * Currently returns mock data and takes no filter params.
+     *
+     * @returns {Promise<Array<{id: number, name: string, description: string, createdAt: string, updatedAt: string}>>} Project list
      * 
      * @example
      * const projects = await projectService.getList();
@@ -48,5 +56,7 @@ module.exports = (app) => {
         },
       ];
     }
-  };
+  }
+
+  return ProjectService;
 };

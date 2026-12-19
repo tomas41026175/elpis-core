@@ -3,15 +3,33 @@ const path = require("path");
 const { sep } = path;
 
 /**
- * @param {import('koa').Application} app
+ * Controller Loader
  *
- * load all controller, can be used in `app.controller.${dir}.${file}`
- * example:
- * app/controller
- *   |-- custom-module
- *      |-- custom-controller.js
+ * Loads every file under app/controller, instantiates it, and mounts the
+ * instance on `app.controller` by its path (kebab-case => camelCase).
  *
- *  => app.controller.custom-module.customController
+ * Each controller file must export `(app) => class`; the loader calls it
+ * with `app` and does `new` on the returned class.
+ *
+ * @param {import('koa').Application} app - Koa application instance
+ * @returns {void}
+ *
+ * @example
+ * // File structure:
+ * // app/controller/
+ * //   ├── custom-module/
+ * //   │   └── custom-controller.js
+ * //   └── project.js
+ * //
+ * // Results in:
+ * // app.controller.customModule.customController
+ * // app.controller.project
+ *
+ * @example
+ * // app/controller/project.js
+ * module.exports = (app) => class ProjectController {
+ *   async getList(ctx) {}
+ * };
  */
 module.exports = (app) => {
   // load all files in controller
@@ -27,7 +45,7 @@ module.exports = (app) => {
     let name = path.resolve(file);
 
     // cut file dir name
-    // app/controller/custom-module/custom-controller.js => custom-module/customController.js
+    // app/controller/custom-module/custom-controller.js => `custom-module${sep}custom-controller`
     name = name.substring(
       name.lastIndexOf(`controller${sep}`) + `controller${sep}`.length,
       name.lastIndexOf(`.js`)
@@ -38,7 +56,7 @@ module.exports = (app) => {
 
     // load controller
     let tempController = controller;
-    const names = name.split(sep); // [custom-module, customController]
+    const names = name.split(sep); // [customModule, customController]
 
     for (let i = 0; i < names.length; i++) {
       if (i === names.length - 1) {

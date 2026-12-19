@@ -3,11 +3,25 @@ const md5 = require("md5");
 /**
  * API Signature Verification Middleware
  * 
- * Verifies the authenticity and validity of API requests by checking
- * cryptographic signatures and timestamp validation.
- * 
+ * Verifies API requests by comparing the `s_sign` header with
+ * md5(`${signKey}_${s_t}`) and rejecting timestamps older than 10 minutes.
+ * md5 of a shared key is a light anti-tamper check, not strong cryptography.
+ * Only paths containing `/api/` are checked.
+ *
+ * Required request headers:
+ * - `s_t`: request timestamp in ms (`Date.now()`)
+ * - `s_sign`: md5(`${signKey}_${s_t}`), case-insensitive
+ *
+ * On failure responds HTTP 200 with
+ * `{ success: false, message: "signature not correct!!! or timestamp is expired", code: 445 }`.
+ *
  * @param {import('koa').Application} app - Koa application instance
- * @returns {Function} Koa middleware function
+ * @returns {import('koa').Middleware} Koa middleware function
+ *
+ * @example
+ * // client side (see app/public/output/entry.page1.tpl)
+ * const st = Date.now();
+ * axios.get("/api/project/list", { headers: { s_t: st, s_sign: md5(`${signKey}_${st}`) } });
  */
 module.exports = (app) => {
   return async (ctx, next) => {
@@ -22,6 +36,7 @@ module.exports = (app) => {
     const { s_sign: sSign, s_t: st } = headers;
 
     // Step 3: Generate expected signature
+    // the key is hardcoded and also shipped in the page template; move it to config before real use
     const signKey = "saiudbiqwbiwbdlibdliwq";
     const expectedSignature = md5(`${signKey}_${st}`);
     app.logger.info(`[${method} ${path}] signature: ${expectedSignature}, timestamp: ${st}`);

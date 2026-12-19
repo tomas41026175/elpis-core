@@ -59,7 +59,7 @@ module.exports = (app) => {
         }
       }
     } catch (error) {
-      console.log(`Failed to load middleware: ${file}`, error.message);
+      console.error(`-- [exception] failed to load middleware: ${file} --`, error.message);
     }
   });
 

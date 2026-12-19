@@ -44,13 +44,13 @@ module.exports = (app) => {
         ...routerSchema,
         ...schemaModule,
       };
-      console.log(`Loaded router schema: ${file}`);
+      console.log(`-- [start] router schema loaded: ${file} --`);
     } catch (error) {
-      console.log(`Failed to load router schema: ${file}`, error.message);
+      console.error(`-- [exception] failed to load router schema: ${file} --`, error.message);
     }
   });
 
   // Step 3: Attach schema to app instance
   app.routerSchema = routerSchema;
-  console.log(`Available schemas:`, Object.keys(routerSchema));
+  console.log(`-- [start] available schemas: ${Object.keys(routerSchema).join(", ")} --`);
 };

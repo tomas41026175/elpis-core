@@ -1,0 +1,360 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Elpis Core 啟動流程與 Loader 掛載",
+    "locale": "zh-TW",
+    "output": ".archify/architecture-elpis-core-20261219-170036/elpis-core.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid",
+    "cols": 5,
+    "cellW": 230,
+    "cellH": 110,
+    "gapX": 100,
+    "gapY": 40
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "backend",
+      "icon": "terminal",
+      "label": "index.js",
+      "sublabel": "pnpm start 進入點",
+      "detail": "elpisCore.start({ name: \"Elpis\", homePage: \"/\" })",
+      "explanation": "專案的啟動入口，由 pnpm start（node index.js）執行。它只做一件事：呼叫 elpis-core 的 start()，並傳入 options。name 是應用名稱；homePage 是兜底路由要重新導向的首頁路徑（目前是 \"/\"）。options 也可以帶 port、host，沒帶時改讀環境變數 PORT / IP，再預設為 8080 / 0.0.0.0。",
+      "row": 2,
+      "col": 0,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "icon": "server",
+      "label": "elpis-core start()",
+      "sublabel": "建 Koa app、依序跑 loader",
+      "detail": "app.baseDir = process.cwd()；app.businessPath = <cwd>/app；7 個 loader 依陣列順序執行，router 必須最後",
+      "explanation": "框架核心。start() 先 new 一個 Koa 實例，掛上 app.options、app.baseDir（目前工作目錄）、app.businessPath（<cwd>/app 業務目錄）和 app.env。接著依序呼叫 7 個 loader，每個都是 loader(app)，把掃描到的模組掛回 app。middleware loader 跑完後，會額外嘗試載入 app/middlewares/index.js 來註冊全域中介層，失敗時只印 there is no middleware file。全部載入完成後呼叫 app.listen(port, host) 啟動伺服器。",
+      "row": 2,
+      "col": 1,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "env",
+      "type": "backend",
+      "icon": "key",
+      "label": "env.js",
+      "sublabel": "讀 _ENV，預設 local",
+      "detail": "get() = process.env._ENV ?? \"local\"；isLocal / isBeta / isProduction 都透過 get() 判斷",
+      "explanation": "環境判斷工具，掛在 app.env。get() 讀取環境變數 _ENV，沒設定時預設為 local。isLocal()、isBeta()、isProduction() 都透過 get() 判斷，所以預設值只寫在一個地方（這是本次修正：原本 isLocal() 在 _ENV 未設定時回傳 false，導致 local 設定檔不會被載入）。Windows 設定方式：$env:_ENV=\"beta\"; pnpm start。注意：它覆蓋了 Koa 內建的 app.env 字串屬性，建議改名為 $env（P2）。",
+      "row": 4,
+      "col": 0,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "nested",
+      "type": "backend",
+      "icon": "tool",
+      "label": "巢狀 loader ×3",
+      "sublabel": "middleware · controller · service（1·3·4）",
+      "detail": "glob.sync(\"**/*.js\", { cwd })；demo/custom-service.js → app.service.demo.customService",
+      "explanation": "三個結構相同的 loader。用 glob 的相對路徑掃描 app/middlewares、app/controller、app/service 底下所有 .js（含子資料夾）。檔案路徑去掉 .js、把 -x / _x 轉成 camelCase，再用 \"/\" 切成陣列，逐層建立巢狀物件。例如 demo/custom-service.js 會變成 app.service.demo.customService。controller 和 service 檔案匯出 (app) => instance，loader 會傳入 app 呼叫；middleware 目前只 require、不傳 app（是否統一列為 P2）。沒有任何檔案時，掛上的是空物件 {}，不是 undefined。",
+      "row": 1,
+      "col": 2,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "schema",
+      "type": "backend",
+      "icon": "filter",
+      "label": "router-schema loader",
+      "sublabel": "順序 2 · 合併成 app.routerSchema",
+      "detail": "每個檔案匯出 { \"<api>\": <jsonSchema> }，展開合併成一個物件；有檔案時 const 重新賦值會 TypeError（P2）",
+      "explanation": "載入 app/router-schema 底下所有 .js。每個檔案匯出「API 路徑 → JSON Schema」的對照表，loader 把它們合併成一個平的物件 app.routerSchema，之後搭配 ajv 做 API 參數校驗。已知問題（P2，尚未修）：合併時對 const routerSchema 重新賦值，只要資料夾裡有任何檔案就會丟出 TypeError。目前沒有檔案所以沒爆。它仍使用 absolute: true，但只做合併、不算名稱，所以沒有 Windows 分隔符問題。",
+      "row": 0,
+      "col": 2,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "config",
+      "type": "backend",
+      "icon": "edit",
+      "label": "config loader",
+      "sublabel": "順序 5 · default 被環境檔覆蓋",
+      "detail": "Object.assign(config.default.js, config.<env>.js) → app.config",
+      "explanation": "讀取根目錄 config/（不是 app/config）。先載入 config.default.js，再依 app.env 載入 config.local.js、config.beta.js 或 config.production.js，用 Object.assign 覆蓋，結果掛在 app.config。兩次 require 各自包在 try/catch 裡，找不到檔案只印錯誤、不中斷啟動。已知限制（P2）：它排在第 5 個，所以 middleware、router-schema、controller、service 載入時都還拿不到 app.config。",
+      "row": 4,
+      "col": 2,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "extend",
+      "type": "backend",
+      "icon": "sync",
+      "label": "extend loader",
+      "sublabel": "順序 6 · 直接掛 app.<name>",
+      "detail": "glob.sync(\"*.js\")（只掃第一層）；name in app 時印 [extended load error] 並跳過",
+      "explanation": "載入 app/extend 第一層的 .js（子資料夾會被忽略）。檔名轉成 camelCase 後，直接掛在 app 上，例如 custom-logger.js 會變成 app.customLogger，不經過 app.extend。掛載前用 name in app 檢查撞名：連 Koa 原型上的 listen、use，以及先前 loader 掛的 service、config 都檢查得到。撞名時印出 [extended load error] 並跳過該檔。檔案需匯出 (app) => {...}。",
+      "row": 2,
+      "col": 2,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "router",
+      "type": "backend",
+      "icon": "gateway",
+      "label": "router loader",
+      "sublabel": "順序 7（最後）· 註冊路由",
+      "detail": "每個檔案匯出 (app, router) => {}；最後加 router.get(\"*\") 302 → homePage",
+      "explanation": "必須最後執行，因為路由會用到前面掛好的 controller 和 middleware。它建立一個 koa-router，讓 app/router 底下每個檔案用 (app, router) => { router.get(...) } 註冊路由。最後加一條兜底路由 router.get(\"*\")：所有未匹配的 GET 請求都 302 重新導向到 options.homePage。最後呼叫 app.use(router.routes()) 和 app.use(router.allowedMethods()) 掛到 Koa。",
+      "row": 3,
+      "col": 2,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "appdir",
+      "type": "database",
+      "icon": "doc",
+      "label": "app/ 業務目錄",
+      "sublabel": "middlewares · controller · service · extend …",
+      "detail": "app.businessPath = path.resolve(cwd, \"app\")；子資料夾：middlewares、router-schema、controller、service、extend、router",
+      "explanation": "業務程式碼放這裡，框架依「約定的資料夾名稱」自動掃描載入，不需要手動 import。子資料夾有：middlewares、router-schema、controller、service、extend、router。另外 app/middlewares/index.js 是全域中介層的註冊檔，由 start() 額外載入；但它也會被 middleware loader 掃進去，變成 app.middlewares.index（P2：建議改放 app/middleware.js）。目前這個資料夾只有測試檔。",
+      "row": 0,
+      "col": 1,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "configdir",
+      "type": "database",
+      "icon": "doc",
+      "label": "config/ 設定檔",
+      "sublabel": "default · local · beta · production",
+      "detail": "path.resolve(app.baseDir, \"config\")",
+      "explanation": "根目錄的設定檔資料夾。config.default.js 放共用設定，config.local.js、config.beta.js、config.production.js 依 _ENV 覆蓋同名欄位。路徑用 path.resolve(baseDir, \"config\") 組成；本次修正前寫成 path.resolve(baseDir, `${sep}config`)，在 Windows 上會被解析成 C:\\config。",
+      "row": 4,
+      "col": 1,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "koa",
+      "type": "backend",
+      "icon": "server",
+      "label": "Koa app",
+      "sublabel": "0.0.0.0:8080",
+      "detail": "app.middlewares / routerSchema / controller / service / config / <extend> / router",
+      "explanation": "所有 loader 的產出都掛在這個 Koa 實例上，形成統一的存取入口：app.middlewares、app.routerSchema、app.controller、app.service、app.config、各個 extend（app.customLogger 等），以及註冊好的路由。之後 controller、service 只要拿到 app，就能用 app.service.xxx、app.config 取用其他模組，這就是「按約定自動裝配」的核心。最後由 start() 呼叫 app.listen 監聽 port。",
+      "row": 2,
+      "col": 3,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "external",
+      "icon": "globe",
+      "label": "瀏覽器",
+      "sublabel": "HTTP 請求",
+      "explanation": "外部的 HTTP 用戶端。請求進入 Koa 後，先經過全域中介層，再交給 koa-router 比對路由。目前 app/router 還沒有任何路由，所以 GET / 會落到兜底的 \"*\" 路由，被 302 導回 /，形成無限重新導向（瀏覽器顯示 ERR_TOO_MANY_REDIRECTS）。等里程碑 1 加上首頁路由後就會正常。",
+      "row": 2,
+      "col": 4,
+      "size": [
+        210,
+        84
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "elpis-core/loader",
+      "wraps": [
+        "nested",
+        "schema",
+        "config",
+        "extend",
+        "router"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c-start",
+      "from": "entry",
+      "to": "core",
+      "label": "start(options)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-env",
+      "from": "core",
+      "to": "env",
+      "label": "app.env = env()"
+    },
+    {
+      "id": "c-l1",
+      "from": "core",
+      "to": "nested",
+      "variant": "emphasis",
+      "label": "依序 loader(app)"
+    },
+    {
+      "id": "c-l2",
+      "from": "core",
+      "to": "schema"
+    },
+    {
+      "id": "c-l5",
+      "from": "core",
+      "to": "config"
+    },
+    {
+      "id": "c-l6",
+      "from": "core",
+      "to": "extend"
+    },
+    {
+      "id": "c-l7",
+      "from": "core",
+      "to": "router",
+      "label": "最後執行"
+    },
+    {
+      "id": "s-nested",
+      "from": "nested",
+      "to": "appdir",
+      "label": "glob **/*.js",
+      "variant": "dashed"
+    },
+    {
+      "id": "s-schema",
+      "from": "schema",
+      "to": "appdir",
+      "label": "router-schema/",
+      "variant": "dashed"
+    },
+    {
+      "id": "s-extend",
+      "from": "extend",
+      "to": "appdir",
+      "label": "glob *.js",
+      "variant": "dashed"
+    },
+    {
+      "id": "s-router",
+      "from": "router",
+      "to": "appdir",
+      "label": "router/",
+      "variant": "dashed"
+    },
+    {
+      "id": "s-config",
+      "from": "config",
+      "to": "configdir",
+      "label": "default + <env>",
+      "variant": "dashed"
+    },
+    {
+      "id": "m-nested",
+      "from": "nested",
+      "to": "koa",
+      "label": "app.<type>.<dir>.<file>",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m-schema",
+      "from": "schema",
+      "to": "koa",
+      "label": "app.routerSchema"
+    },
+    {
+      "id": "m-config",
+      "from": "config",
+      "to": "koa",
+      "label": "app.config"
+    },
+    {
+      "id": "m-extend",
+      "from": "extend",
+      "to": "koa",
+      "label": "app.<name>"
+    },
+    {
+      "id": "m-router",
+      "from": "router",
+      "to": "koa",
+      "label": "app.use(routes)"
+    },
+    {
+      "id": "c-listen",
+      "from": "core",
+      "to": "koa",
+      "label": "app.listen(8080)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c-req",
+      "from": "browser",
+      "to": "koa",
+      "label": "GET /"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "載入順序",
+      "items": [
+        "middleware → router-schema → controller → service → config → extend → router",
+        "config 排第 5，前 4 個 loader 執行時還拿不到 app.config（P2）"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "失敗與防護",
+      "items": [
+        "app/middlewares/index.js 載入失敗一律只印 there is no middleware file",
+        "extend 撞名（name in app）時印錯並跳過該檔，不會蓋掉 app.listen",
+        "router-schema 有檔案時會 TypeError（P2，尚未修）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "目前的請求結果",
+      "items": [
+        "尚無 / 路由：GET / 落到兜底 \"*\" → 302 回 / → 無限重新導向"
+      ]
+    }
+  ]
+}

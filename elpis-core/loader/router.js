@@ -20,8 +20,12 @@ const KoaRouter = require("koa-router");
  * // 
  * // Each router file should export:
  * // module.exports = (app, router) => {
- * //   router.get('/api/endpoint', controller.method);
+ * //   const { project } = app.controller;
+ * //   // bind: the handler is called without its instance, so `this` would be lost
+ * //   router.get('/api/endpoint', project.getList.bind(project));
  * // };
+ * //
+ * // Unmatched GET requests are redirected (302) to `app.options.homePage`.
  */
 module.exports = (app) => {
   // Step 1: Define router directory path
@@ -38,7 +42,7 @@ module.exports = (app) => {
       // Each router file should export a function that receives (app, router)
       require(path.resolve(file))(app, router);
     } catch (error) {
-      console.log(`Failed to load router: ${file}`, error.message);
+      console.error(`-- [exception] failed to load router: ${file} --`, error.message);
     }
   });
 

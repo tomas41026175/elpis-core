@@ -2,17 +2,25 @@ const path = require("path");
 const { sep } = path;
 
 /**
- * config loader
- * @param {import('koa').Application} app
+ * Config Loader
  *
- * env config
- * local, beta, production
+ * Loads `config/config.default.js`, then overrides it with the config file
+ * of the current env (`app.env.get()`), and mounts the result on `app.config`.
+ * A missing file only logs an exception and falls back to `{}`.
  *
- * base on env, load current config file to renew default config
- * default config file: app/config/config.default.js
- * local config file: app/config/config.local.js
- * beta config file: app/config/config.beta.js
- * production config file: config/config.prod.js
+ * | _ENV       | env config file           |
+ * | ---------- | ------------------------- |
+ * | local      | config/config.local.js    |
+ * | beta       | config/config.beta.js     |
+ * | production | config/config.prod.js     |
+ *
+ * @param {import('koa').Application} app - Koa application instance
+ * @returns {void}
+ *
+ * @example
+ * // config/config.default.js => { env: "default", port: 8080 }
+ * // config/config.local.js   => { env: "local" }
+ * // app.config               => { env: "local", port: 8080 }
  */
 module.exports = (app) => {
   // find config file

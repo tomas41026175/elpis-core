@@ -3,15 +3,33 @@ const path = require("path");
 const { sep } = path;
 
 /**
- * @param {import('koa').Application} app
+ * Service Loader
  *
- * load all service, can be used in `app.service.${dir}.${file}`
- * example:
- * app/service
- *   |-- custom-module
- *      |-- custom-service.js
+ * Loads every file under app/service, instantiates it, and mounts the
+ * instance on `app.service` by its path (kebab-case => camelCase).
  *
- *  => app.service.custom-module.customService
+ * Each service file must export `(app) => class`; the loader calls it
+ * with `app` and does `new` on the returned class.
+ *
+ * @param {import('koa').Application} app - Koa application instance
+ * @returns {void}
+ *
+ * @example
+ * // File structure:
+ * // app/service/
+ * //   ├── custom-module/
+ * //   │   └── custom-service.js
+ * //   └── project.js
+ * //
+ * // Results in:
+ * // app.service.customModule.customService
+ * // app.service.project
+ *
+ * @example
+ * // app/service/project.js
+ * module.exports = (app) => class ProjectService {
+ *   async getList() {}
+ * };
  */
 module.exports = (app) => {
   // load all files in service
@@ -28,7 +46,7 @@ module.exports = (app) => {
     let name = path.resolve(file);
 
     // cut file dir name
-    // app/service/custom-module/custom-service.js => custom-module/customService.js
+    // app/service/custom-module/custom-service.js => `custom-module${sep}custom-service`
     name = name.substring(
       name.lastIndexOf(`service${sep}`) + `service${sep}`.length,
       name.lastIndexOf(`.js`)
@@ -39,7 +57,7 @@ module.exports = (app) => {
 
     // load service
     let tempService = service;
-    const names = name.split(sep); // [custom-module, customService]
+    const names = name.split(sep); // [customModule, customService]
 
     for (let i = 0; i < names.length; i++) {
       if (i === names.length - 1) {

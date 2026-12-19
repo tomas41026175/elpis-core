@@ -26,10 +26,11 @@ module.exports = {
    * Initializes the Koa application and loads all necessary modules
    * in the correct order.
    * 
-   * @param {Object} options - Application configuration options
-   * @param {string} options.homePage - Default home page URL
-   * @param {number} options.port - Server port (default: 8080)
-   * @param {string} options.host - Server host (default: "0.0.0.0")
+   * @param {Object} [options={}] - Application configuration options, mounted as `app.options`
+   * @param {string} [options.name] - Application name, passed to page templates (default: "Elpis")
+   * @param {string} [options.homePage="/"] - Redirect target for unmatched routes and missing templates
+   * @param {number} [options.port] - Server port (fallback: `process.env.PORT`, then 8080)
+   * @param {string} [options.host] - Server host (fallback: `process.env.IP`, then "0.0.0.0")
    * @returns {void}
    * 
    * @example
@@ -87,7 +88,7 @@ module.exports = {
       app.listen(port, host);
       console.log(`-- [start] server is running on ${port} --`);
     } catch (error) {
-      console.error(error);
+      console.error("-- [exception] server failed to start --", error);
     }
   },
 };

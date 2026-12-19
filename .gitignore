@@ -3,3 +3,8 @@ package-lock.json
 config.local.js
 CLAUDE.md
 /logs
+# archify: keep only the diagram and its source
+/.archify/**
+!/.archify/*/
+!/.archify/*/candidate.json
+!/.archify/*/*.html

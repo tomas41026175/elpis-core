@@ -12,6 +12,7 @@ const path = require("path");
 module.exports = (app) => {
   // Step 1: Static file serving
   // Serves static files from app/public directory
+  // side effect: this also exposes template sources (GET /output/entry.page1.tpl); serve app/public/static only before templates hold secrets
   const koaStatic = require("koa-static");
   app.use(koaStatic(path.join(process.cwd(), "app/public")));
 

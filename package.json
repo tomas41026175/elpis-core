@@ -89,5 +89,10 @@
       "commit-msg": "validate-commit-msg",
       "pre-commit": "pnpm run lint"
     }
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "ghooks"
+    ]
   }
 }

@@ -17,7 +17,8 @@ module.exports = (app) => {
   // load all files in controller
   // app/controller/**/**.js
   const controllerPath = path.resolve(app.businessPath, `.${sep}controller`);
-  const fileList = glob.sync(path.resolve(controllerPath, `.${sep}**${sep}**.js`));
+  // fast-glob treats "\\" as escape: absolute Windows patterns match nothing, so glob relative to cwd
+  const fileList = glob.sync("**/*.js", { cwd: controllerPath, absolute: true });
   const controller = {};
 
   // load all fileDir in controller

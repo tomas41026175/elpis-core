@@ -76,7 +76,7 @@ module.exports = (app) => {
     );
 
     // Step 8: Validate each parameter type against its schema
-    for (const { data, schema: paramSchema, name } of validationPairs) {
+    for (const { data, schema: paramSchema } of validationPairs) {
       if (valid && data && paramSchema) {
         // Compile JSON schema and validate data
         validate = ajv.compile(paramSchema);

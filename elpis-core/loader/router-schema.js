@@ -32,9 +32,8 @@ module.exports = (app) => {
     app.businessPath,
     `.${sep}router-schema`
   );
-  const fileList = glob.sync(
-    path.resolve(routerSchemaPath, `.${sep}**${sep}**.js`)
-  );
+  // fast-glob treats "\\" as escape: absolute Windows patterns match nothing, so glob relative to cwd
+  const fileList = glob.sync("**/*.js", { cwd: routerSchemaPath, absolute: true });
 
   // Step 2: Load and merge all schema definitions
   let routerSchema = {};

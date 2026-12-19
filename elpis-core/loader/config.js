@@ -12,7 +12,7 @@ const { sep } = path;
  * default config file: app/config/config.default.js
  * local config file: app/config/config.local.js
  * beta config file: app/config/config.beta.js
- * production config file: app/config/config.production.js
+ * production config file: config/config.prod.js
  */
 module.exports = (app) => {
   // find config file
@@ -39,7 +39,7 @@ module.exports = (app) => {
     } else if (app.env.isProduction()) {
       envConfig = require(path.resolve(
         configPath,
-        `.${sep}config.production.js`
+        `.${sep}config.prod.js`
       ));
     }
   } catch (error) {

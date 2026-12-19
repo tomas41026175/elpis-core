@@ -1,16 +1,10 @@
 module.exports = () => {
+  // unset _ENV means local, so isXxx must go through get()
+  const get = () => process.env._ENV ?? "local";
   return {
-    isLocal: () => {
-      return process.env._ENV === "local";
-    },
-    isBeta: () => {
-      return process.env._ENV === "beta";
-    },
-    isProduction: () => {
-      return process.env._ENV === "production";
-    },
-    get: () => {
-      return process.env._ENV ?? "local";
-    },
+    isLocal: () => get() === "local",
+    isBeta: () => get() === "beta",
+    isProduction: () => get() === "production",
+    get,
   };
 };

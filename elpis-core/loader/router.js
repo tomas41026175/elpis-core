@@ -31,7 +31,8 @@ module.exports = (app) => {
   const router = new KoaRouter();
 
   // Step 3: Load and register all router files
-  const fileList = glob.sync(path.resolve(routerPath, `.${sep}**${sep}**.js`));
+  // fast-glob treats "\\" as escape: absolute Windows patterns match nothing, so glob relative to cwd
+  const fileList = glob.sync("**/*.js", { cwd: routerPath, absolute: true });
   fileList.forEach((file) => {
     try {
       // Each router file should export a function that receives (app, router)

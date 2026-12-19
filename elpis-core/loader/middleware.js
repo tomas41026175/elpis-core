@@ -5,7 +5,7 @@ const { sep } = path;
 /**
  * Middleware Loader
  * 
- * Dynamically loads all middleware files from the app/middlewares directory
+ * Dynamically loads all middleware files from the app/middleware directory
  * and organizes them into a hierarchical structure accessible via app.middlewares.
  * 
  * @param {import('koa').Application} app - Koa application instance
@@ -13,7 +13,7 @@ const { sep } = path;
  * 
  * @example
  * // File structure:
- * // app/middlewares/
+ * // app/middleware/
  * //   ├── custom-module/
  * //   │   └── custom-middleware.js
  * //   └── api-sign-verify.js
@@ -24,10 +24,9 @@ const { sep } = path;
  */
 module.exports = (app) => {
   // Step 1: Define middleware directory path
-  const middlewaresPath = path.resolve(app.businessPath, `.${sep}middlewares`);
-  const fileList = glob.sync(
-    path.resolve(middlewaresPath, `.${sep}**${sep}**.js`)
-  );
+  const middlewaresPath = path.resolve(app.businessPath, `.${sep}middleware`);
+  // fast-glob treats "\\" as escape: absolute Windows patterns match nothing, so glob relative to cwd
+  const fileList = glob.sync("**/*.js", { cwd: middlewaresPath, absolute: true });
 
   // Step 2: Initialize middleware container
   const middlewares = {};
@@ -35,15 +34,9 @@ module.exports = (app) => {
   // Step 3: Process each middleware file
   fileList.forEach((file) => {
     try {
-      // Extract relative file path
-      let name = path.resolve(file);
-
-      // Convert file path to module name
-      // app/middlewares/custom-module/custom-middleware.js => custom-module/custom-middleware
-      name = name.substring(
-        name.lastIndexOf(`middlewares${sep}`) + `middlewares${sep}`.length,
-        name.lastIndexOf(`.js`)
-      );
+      // Convert file path to module name (path.relative uses sep, split below relies on it)
+      // app/middleware/custom-module/custom-middleware.js => custom-module/custom-middleware
+      let name = path.relative(middlewaresPath, file).replace(/\.js$/, "");
 
       // Convert kebab-case to camelCase
       name = name.replace(/[-_][a-z]/gi, (s) => s.substring(1).toUpperCase());

@@ -1,6 +1,6 @@
 const Koa = require("koa");
+const fs = require("fs");
 const path = require("path");
-const { sep } = path;
 const env = require("./env");
 
 const middlewareLoader = require("./loader/middleware");
@@ -58,26 +58,29 @@ module.exports = {
       { loader: serviceLoader, name: "service" },
       { loader: configLoader, name: "config" },
       { loader: extendLoader, name: "extend" },
-      // Router must be loaded last to ensure all dependencies are ready
-      { loader: routerLoader, name: "router" },
     ];
 
     // Step 5: Load all modules in sequence
     loaders.forEach(({ loader, name }) => {
       loader(app);
-
-      // Special handling for middleware loading
-      if (name === "middleware") {
-        try {
-          require(path.resolve(app.businessPath, `middleware.js`))(app);
-          console.log("-- [start] global appMiddleware loaded --");
-        } catch (error) {
-          console.error(`-- [exception] there is no global middleware file --`);
-        }
-      }
+      console.log(`-- [start] ${name} loaded --`);
     });
 
-    // Step 6: Start HTTP server
+    // Step 6: Global middleware, after all modules are ready and before router
+    const globalMiddlewarePath = path.resolve(app.businessPath, "middleware.js");
+    if (fs.existsSync(globalMiddlewarePath)) {
+      // no try/catch: a bug in the file must surface, not look like a missing file
+      require(globalMiddlewarePath)(app);
+      console.log("-- [start] global middleware loaded --");
+    } else {
+      console.log("-- [exception] there is no global middleware file --");
+    }
+
+    // Step 7: Router must be loaded last to ensure all dependencies are ready
+    routerLoader(app);
+    console.log("-- [start] router loaded --");
+
+    // Step 8: Start HTTP server
     try {
       const port = options.port || process.env.PORT || 8080;
       const host = options.host || process.env.IP || "0.0.0.0";

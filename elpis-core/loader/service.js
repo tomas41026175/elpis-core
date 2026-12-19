@@ -17,7 +17,8 @@ module.exports = (app) => {
   // load all files in service
   // app/service/**/**.js
   const servicePath = path.resolve(app.businessPath, `.${sep}service`);
-  const fileList = glob.sync(path.resolve(servicePath, `.${sep}**${sep}**.js`));
+  // fast-glob treats "\\" as escape: absolute Windows patterns match nothing, so glob relative to cwd
+  const fileList = glob.sync("**/*.js", { cwd: servicePath, absolute: true });
 
   const service = {};
 

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/static/normalize.css" />
-    <!-- <link rel="icon" href="/static/logo.png" /> -->
+    <link rel="icon" href="/static/logo.png" />
     <title>Entry Page 1</title>
   </head>
   <body>

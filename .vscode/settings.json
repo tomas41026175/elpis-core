@@ -2,5 +2,13 @@
     "cSpell.words": [
         "elpis",
         "Numjucks"
-    ]
+    ],
+    "files.associations": {
+        "*.tpl": "nunjucks"
+    },
+    "[nunjucks]": {
+        "editor.defaultFormatter": "monosans.djlint",
+        "editor.tabSize": 2
+    },
+    "djlint.profile": "nunjucks"
 }

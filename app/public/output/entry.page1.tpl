@@ -3,24 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Elpis entry page 1" />
     <link rel="stylesheet" href="/static/normalize.css" />
     <link rel="icon" href="/static/logo.png" />
     <title>Entry Page 1</title>
   </head>
   <body>
     <h1>Entry Page 1</h1>
-    <input type="text" name="name" value="{{ name }}" style="display: none" />
-    <input
-      type="text"
-      name="options"
-      value="{{ options }}"
-      style="display: none"
-    />
-    <button onclick="handleClick()">send request</button>
+    <input type="hidden" name="name" value="{{ name }}" />
+    <input type="hidden" name="options" value="{{ options }}" />
+    <button type="button" onclick="handleClick()">send request</button>
   </body>
   <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
   <script src="https://unpkg.com/md5@2.3.0/dist/md5.min.js"></script>
-  <script type="text/javascript">
+  <script>
     try {
       window.env = document.querySelector("input[name='name']").value;
       const options = document.querySelector("input[name='options']").value;

@@ -10,8 +10,9 @@ const glob = require("fast-glob");
 const pageEntries = {};
 const htmlWebpackPluginList = [];
 
-const pageListPath = path.resolve(process.cwd(), "./app/pages/**/entry.*.js");
-glob.sync(pageListPath).forEach((file) => {
+// relative pattern + cwd: an absolute pattern from path.resolve has "\\" on Windows, which glob reads as escapes
+const pagesPath = path.resolve(process.cwd(), "./app/pages");
+glob.sync("**/entry.*.js", { cwd: pagesPath, absolute: true }).forEach((file) => {
   const entryName = path.basename(file, ".js");
   // construct entry
   pageEntries[entryName] = file;
@@ -124,9 +125,9 @@ module.exports = {
 
     // defined global variable
     new webpack.DefinePlugin({
-      _VUE_VERSIONS_API_: "true", // support vue versions api
-      _VUE_PROD_DEVTOOLS_: "false", // disable vue prod devtools
-      _VUE_PROD__HYDRATION_MISMATCH_DETAILS_: "false", // disable vue prod hydration mismatch details
+      __VUE_OPTIONS_API__: "true", // support vue options api
+      __VUE_PROD_DEVTOOLS__: "false", // disable vue prod devtools
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false", // disable vue prod hydration mismatch details
     }),
     ...htmlWebpackPluginList,
     // // construct final page template for page1

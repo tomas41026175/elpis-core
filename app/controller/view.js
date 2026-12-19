@@ -26,7 +26,7 @@ module.exports = (app) => {
      *
      * Template data:
      * - `name`: `app.options.name` (default "Elpis")
-     * - `env`: current env, `app.env.get()`
+     * - `env`: current env, `app.$env.get()`
      * - `options`: `app.options` as a JSON string
      *
      * @route GET /view/:page
@@ -43,7 +43,7 @@ module.exports = (app) => {
       // Render template with dynamic data
       await ctx.render(`output/entry.${ctx.params.page}`, {
         name: app.options?.name || "Elpis",
-        env: app.env.get(),
+        env: app.$env.get(),
         options: JSON.stringify(app.options || {}),
       });
     }

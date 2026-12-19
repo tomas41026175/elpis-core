@@ -50,7 +50,7 @@ The port defaults to 8080 and can be overridden with the `PORT` environment vari
 │   └── config.prod.js    # Loaded when _ENV=production
 ├── elpis-core/           # Framework core
 │   ├── index.js          # Creates the Koa app, runs the loaders in order, listens
-│   ├── env.js            # app.env: get() / isLocal() / isBeta() / isProduction()
+│   ├── env.js            # app.$env: get() / isLocal() / isBeta() / isProduction()
 │   └── loader/
 │       ├── base.js       # Shared loading logic for controller / service / middleware
 │       ├── config.js
@@ -203,4 +203,3 @@ Checked by ghooks with validate-commit-msg; `pnpm lint` also runs before each co
 ## Known limitations
 
 - koa-static serves all of `app/public`, so template source files can be downloaded directly
-- `app.env` overrides Koa's built-in `app.env` string

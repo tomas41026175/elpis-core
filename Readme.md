@@ -50,7 +50,7 @@ pnpm dev          # nodemon，_ENV=local
 │   └── config.prod.js    # _ENV=production 時載入
 ├── elpis-core/           # 框架內核
 │   ├── index.js          # 建立 Koa app、依序執行 loader、listen
-│   ├── env.js            # app.env：get() / isLocal() / isBeta() / isProduction()
+│   ├── env.js            # app.$env：get() / isLocal() / isBeta() / isProduction()
 │   └── loader/
 │       ├── base.js       # controller / service / middleware 共用的載入邏輯
 │       ├── config.js
@@ -203,4 +203,3 @@ module.exports = (app) => {
 ## 已知限制
 
 - koa-static 服務整個 `app/public`，模板原始碼也能直接被下載
-- `app.env` 覆蓋了 Koa 內建的 `app.env` 字串

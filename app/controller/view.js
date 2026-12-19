@@ -37,11 +37,11 @@ module.exports = (app) => {
      *
      * @example
      * // GET /view/page1
-     * // Renders: app/public/output/entry.page1.tpl
+     * // Renders: app/public/dist/entry.page1.tpl
      */
     async renderPage(ctx) {
       // Render template with dynamic data
-      await ctx.render(`output/entry.${ctx.params.page}`, {
+      await ctx.render(`dist/entry.${ctx.params.page}`, {
         name: app.options?.name || "Elpis",
         env: app.env.get(),
         options: JSON.stringify(app.options || {}),

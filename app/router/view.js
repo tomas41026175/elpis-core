@@ -23,7 +23,7 @@ module.exports = (app, router) => {
    * 
    * @example
    * // GET /view/page1
-   * // Renders: app/public/output/entry.page1.tpl
+   * // Renders: app/public/dist/entry.page1.tpl
    */
   router.get("/view/:page", viewController.renderPage.bind(viewController));
 };

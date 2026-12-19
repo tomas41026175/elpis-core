@@ -1,0 +1,192 @@
+const path = require("path");
+const { VueLoaderPlugin } = require("vue-loader");
+const webpack = require("webpack");
+const HtmlWebpackPlugin = require("html-webpack-plugin");
+const glob = require("fast-glob");
+
+/**
+ * Dynamic construct page entries and htmlWebpackPluginList
+ */
+const pageEntries = {};
+const htmlWebpackPluginList = [];
+
+const pageListPath = path.resolve(process.cwd(), "./app/pages/**/entry.*.js");
+glob.sync(pageListPath).forEach((file) => {
+  const entryName = path.basename(file, ".js");
+  // construct entry
+  pageEntries[entryName] = file;
+  // construct output static page
+  htmlWebpackPluginList.push(
+    new HtmlWebpackPlugin({
+      // final template output path
+      filename: path.resolve(
+        process.cwd(),
+        "./app/public/dist/",
+        `${entryName}.tpl`
+      ),
+      // target template file
+      template: path.resolve(process.cwd(), "./app/view/entry.tpl"),
+      // only include page chunk
+      chunks: [entryName],
+    })
+  );
+});
+
+/**
+ * Base webpack build configuration
+ * Used for bundling frontend assets with Vue single-file component support
+ */
+module.exports = {
+  // Webpack mode - determines the default optimizations
+  mode: "production",
+
+  // Entry point configuration - specifies the starting file for webpack bundling
+  // Set to JavaScript entry files that create Vue app instances and mount them
+  entry: pageEntries,
+
+  // Module resolution configuration - defines how to handle different file types
+  module: {
+    // Loader rules array - tells webpack how to process specific file types
+    // Examples: .vue files need vue-loader, .js files need babel-loader
+    rules: [
+      {
+        test: /\.vue$/,
+        use: {
+          loader: "vue-loader",
+        },
+      },
+      {
+        test: /\.js$/,
+        use: {
+          loader: "babel-loader",
+          options: {
+            presets: ["@babel/preset-env"],
+          },
+        },
+        include: [path.resolve(process.cwd(), "./app/pages")], // only compile app/pages to speed up build
+      },
+      {
+        test: /\.(png|jpg|gif|jpe[g])$/,
+        use: {
+          loader: "url-loader",
+          options: {
+            limit: 300,
+            esModule: false,
+          },
+        },
+      },
+      {
+        test: /\.less$/,
+        use: ["style-loader", "css-loader", "less-loader"],
+      },
+      {
+        test: /\.css$/,
+        use: ["style-loader", "css-loader"],
+      },
+      {
+        test: /\.(eot|svg|ttf|woff|woff2)$/,
+        use: {
+          loader: "file-loader",
+        },
+      },
+    ],
+  },
+
+  // Output configuration - defines output location and naming rules for bundled files
+  // Includes output directory, filename patterns, publicPath settings, etc.
+  output: {
+    filename: "js/[name]_[chunkhash:8].bundle.js",
+    path: path.join(process.cwd(), "./app/public/dist/prod"), // 暫時使用 prod 目錄
+    publicPath: "/dist/prod/",
+    crossOriginLoading: "anonymous", // Enable cross-origin loading for better security
+  },
+
+  // Path resolution configuration - sets module resolution rules
+  // Includes aliases, file extension resolution order, module search paths, etc.
+  resolve: {
+    extensions: [".js", ".vue", ".less", ".css"],
+    alias: {
+      $pages: path.resolve(process.cwd(), "./app/pages"),
+      $commons: path.resolve(process.cwd(), "./app/pages/commons"),
+      $widgets: path.resolve(process.cwd(), "./app/pages/widgets"),
+      $store: path.resolve(process.cwd(), "./app/pages/store"),
+    },
+  },
+
+  // Plugins array - tools that extend webpack functionality
+  // Examples: HTML generation, CSS extraction, environment variable injection, etc.
+  plugins: [
+    // required for handle .vue files
+    // copy defined rules to .vue file script tag
+    // example:
+    //   test: /\.js$/,
+    new VueLoaderPlugin(),
+
+    // defined global variable
+    new webpack.DefinePlugin({
+      _VUE_VERSIONS_API_: "true", // support vue versions api
+      _VUE_PROD_DEVTOOLS_: "false", // disable vue prod devtools
+      _VUE_PROD__HYDRATION_MISMATCH_DETAILS_: "false", // disable vue prod hydration mismatch details
+    }),
+    ...htmlWebpackPluginList,
+    // // construct final page template for page1
+    // new HtmlWebpackPlugin({
+    //   // final template output path
+    //   filename: path.join(
+    //     process.cwd(),
+    //     "./app/public/dist/",
+    //     "entry.page1.tpl"
+    //   ),
+    //   // target template file
+    //   template: path.join(process.cwd(), "./app/view/entry.tpl"),
+    //   // inject script module
+    //   inject: "body",
+    //   // only include page1 chunk
+    //   chunks: ["entry.page1"],
+    //   minify: {
+    //     removeComments: true,
+    //     collapseWhitespace: true,
+    //     removeAttributeQuotes: true,
+    //   },
+    // }),
+
+    // // construct final page template for page2
+    // new HtmlWebpackPlugin({
+    //   // final template output path
+    //   filename: path.join(
+    //     process.cwd(),
+    //     "./app/public/dist/",
+    //     "entry.page2.tpl"
+    //   ),
+    //   // target template file
+    //   template: path.join(process.cwd(), "./app/view/entry.tpl"),
+    //   // inject script module
+    //   inject: "body",
+    //   // only include page2 chunk
+    //   chunks: ["entry.page2"],
+    //   minify: {
+    //     removeComments: true,
+    //     collapseWhitespace: true,
+    //     removeAttributeQuotes: true,
+    //   },
+    // }),
+  ],
+
+  // Optimization configuration - controls bundling optimization behavior
+  // Includes tree shaking (removing unused code), code splitting,
+  // caching optimization, compression, and other performance-related settings
+  optimization: {
+    splitChunks: {
+      chunks: "initial",
+    },
+    // minimizer: [
+    //   new TerserPlugin({
+    //     terserOptions: {
+    //       compress: {
+    //         drop_console: true,
+    //       },
+    //     },
+    //   }),
+    // ],
+  },
+};

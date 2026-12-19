@@ -68,7 +68,8 @@ pnpm dev          # nodemon，_ENV=local
     ├── router/
     ├── router-schema/    # API 參數的 JSON Schema
     ├── extend/           # 掛到 app 上的擴充，例如 app.logger
-    └── public/           # 模板（output/）與靜態資源（static/）
+    ├── view/             # 渲染用模板（output/），不對外開放
+    └── public/           # 靜態資源（static/），由 koa-static 對外開放
 ```
 
 ## 運作方式
@@ -199,7 +200,3 @@ module.exports = (app) => {
 - controller 與 service 必須匯出 class，由 loader 負責 `new`
 - 程式註解與 log 使用英文；log 格式為 `-- [start] xxx --` / `-- [exception] xxx --`
 - `.tpl` 模板使用 djLint 格式化與檢查（設定在 `.vscode/settings.json`）
-
-## 已知限制
-
-- koa-static 服務整個 `app/public`，模板原始碼也能直接被下載

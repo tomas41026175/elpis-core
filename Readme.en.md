@@ -68,7 +68,8 @@ The port defaults to 8080 and can be overridden with the `PORT` environment vari
     ├── router/
     ├── router-schema/    # JSON Schemas for API parameters
     ├── extend/           # Extensions mounted on app, e.g. app.logger
-    └── public/           # Templates (output/) and static assets (static/)
+    ├── view/             # Render templates (output/), not served
+    └── public/           # Static assets (static/), served by koa-static
 ```
 
 ## How it works
@@ -199,7 +200,3 @@ Checked by ghooks with validate-commit-msg; `pnpm lint` also runs before each co
 - Controllers and services must export a class; the loader instantiates it
 - Code comments and logs are in English; log format is `-- [start] xxx --` / `-- [exception] xxx --`
 - `.tpl` templates are formatted and linted with djLint (configured in `.vscode/settings.json`)
-
-## Known limitations
-
-- koa-static serves all of `app/public`, so template source files can be downloaded directly

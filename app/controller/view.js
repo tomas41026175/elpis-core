@@ -20,7 +20,7 @@ module.exports = (app) => {
     /**
      * Render Page
      *
-     * Renders `app/public/output/entry.<page>.tpl` with the data below.
+     * Renders `app/view/output/entry.<page>.tpl` with the data below.
      * An unknown page throws "template not found", which error-handler
      * turns into a 302 redirect to `app.options.homePage`.
      *
@@ -37,7 +37,7 @@ module.exports = (app) => {
      *
      * @example
      * // GET /view/page1
-     * // Renders: app/public/output/entry.page1.tpl
+     * // Renders: app/view/output/entry.page1.tpl
      */
     async renderPage(ctx) {
       // Render template with dynamic data

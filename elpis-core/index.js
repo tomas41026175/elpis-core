@@ -53,11 +53,12 @@ module.exports = {
     // Step 4: Define module loading order
     // Note: Order is important for proper initialization
     const loaders = [
+      // config first: controller / service / middleware read app.config when they are created
+      { loader: configLoader, name: "config" },
       { loader: middlewareLoader, name: "middleware" },
       { loader: routerSchemaLoader, name: "router schema" },
       { loader: controllerLoader, name: "controller" },
       { loader: serviceLoader, name: "service" },
-      { loader: configLoader, name: "config" },
       { loader: extendLoader, name: "extend" },
     ];
 

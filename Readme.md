@@ -76,7 +76,7 @@ pnpm dev          # nodemon，_ENV=local
 ### 啟動順序
 
 ```
-middleware → router-schema → controller → service → config → extend
+config → middleware → router-schema → controller → service → extend
   → app/middleware.js（全域中介層）
   → router（必須最後，所有模組都準備好之後才註冊路由）
 ```
@@ -204,4 +204,3 @@ module.exports = (app) => {
 
 - koa-static 服務整個 `app/public`，模板原始碼也能直接被下載
 - `app.env` 覆蓋了 Koa 內建的 `app.env` 字串
-- config 在 controller、service 之後才載入，這兩者的 constructor 拿不到 `app.config`

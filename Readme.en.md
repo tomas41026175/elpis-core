@@ -76,7 +76,7 @@ The port defaults to 8080 and can be overridden with the `PORT` environment vari
 ### Startup order
 
 ```
-middleware → router-schema → controller → service → config → extend
+config → middleware → router-schema → controller → service → extend
   → app/middleware.js (global middleware)
   → router (must be last: routes are registered once every module is ready)
 ```
@@ -204,4 +204,3 @@ Checked by ghooks with validate-commit-msg; `pnpm lint` also runs before each co
 
 - koa-static serves all of `app/public`, so template source files can be downloaded directly
 - `app.env` overrides Koa's built-in `app.env` string
-- config loads after controllers and services, so their constructors cannot read `app.config`

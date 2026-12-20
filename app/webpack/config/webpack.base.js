@@ -27,7 +27,7 @@ glob
         // final template output path
         filename: path.resolve(
           process.cwd(),
-          "./app/public/dist/",
+          "./app/view/output/", // nunjucks root is app/view, outside the static dir
           `${entryName}.tpl`,
         ),
         // target template file

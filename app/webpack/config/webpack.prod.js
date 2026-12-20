@@ -24,7 +24,7 @@ const webpackConfig = merge.smartStrategy({ 'module.rules.use': 'replace' })(bas
         path: path.join(process.cwd(), "./app/public/dist/prod"), // use the prod dir for now
         publicPath: "/dist/prod/",
         crossOriginLoading: "anonymous", // Enable cross-origin loading for better security
-        clean: true, // empty dist/prod before each build; leaves dist/dev and the .tpl files alone
+        clean: true, // empty dist/prod before each build; .tpl files are emitted to app/view/output, outside this dir
     },
     module: {
         rules: [{

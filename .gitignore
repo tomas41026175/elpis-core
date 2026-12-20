@@ -10,3 +10,4 @@ CLAUDE.md
 !/.archify/*/*.html
 .DS_Store
 /app/public/dist
+/app/view/output

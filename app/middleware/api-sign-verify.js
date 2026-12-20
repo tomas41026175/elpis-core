@@ -19,7 +19,7 @@ const md5 = require("md5");
  * @returns {import('koa').Middleware} Koa middleware function
  *
  * @example
- * // client side (see app/view/output/entry.page1.tpl)
+ * // client side (see app/pages/common/curl.js)
  * const st = Date.now();
  * axios.get("/api/project/list", { headers: { s_t: st, s_sign: md5(`${signKey}_${st}`) } });
  */
@@ -36,7 +36,7 @@ module.exports = (app) => {
     const { s_sign: sSign, s_t: st } = headers;
 
     // Step 3: Generate expected signature
-    // the key is hardcoded and also shipped in the page template; move it to config before real use
+    // the key is hardcoded and also shipped in the page bundle; move it to config before real use
     const signKey = "saiudbiqwbiwbdlibdliwq";
     const expectedSignature = md5(`${signKey}_${st}`);
     app.logger.info(`[${method} ${path}] signature: ${expectedSignature}, timestamp: ${st}`);

@@ -19,7 +19,7 @@ const md5 = require("md5");
  * @returns {import('koa').Middleware} Koa middleware function
  *
  * @example
- * // client side (see app/public/output/entry.page1.tpl)
+ * // client side (see app/view/output/entry.page1.tpl)
  * const st = Date.now();
  * axios.get("/api/project/list", { headers: { s_t: st, s_sign: md5(`${signKey}_${st}`) } });
  */

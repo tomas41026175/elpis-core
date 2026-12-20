@@ -11,8 +11,7 @@ const path = require("path");
  */
 module.exports = (app) => {
   // Step 1: Static file serving
-  // Serves static files from app/public directory
-  // side effect: this also exposes template sources (GET /output/entry.page1.tpl); serve app/public/static only before templates hold secrets
+  // Serves static files from app/public; templates live in app/view so they are never served as files
   const koaStatic = require("koa-static");
   app.use(koaStatic(path.join(process.cwd(), "app/public")));
 
@@ -22,7 +21,7 @@ module.exports = (app) => {
   app.use(
     koaNumjucks({
       ext: "tpl",
-      path: path.join(process.cwd(), "app/public"),
+      path: path.join(process.cwd(), "app/view"),
       nunjucksConfig: {
         noCache: true,
         trimBlocks: true,

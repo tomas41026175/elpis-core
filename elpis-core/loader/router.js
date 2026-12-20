@@ -25,7 +25,8 @@ const KoaRouter = require("koa-router");
  * //   router.get('/api/endpoint', project.getList.bind(project));
  * // };
  * //
- * // Unmatched GET requests are redirected (302) to `app.options.homePage`.
+ * // Unmatched GET requests are redirected (302) to `app.options.homePage`;
+ * // if homePage itself is unmatched, it answers 404 instead of looping.
  */
 module.exports = (app) => {
   // Step 1: Define router directory path
@@ -48,8 +49,14 @@ module.exports = (app) => {
 
   // Step 4: Add catch-all route for unmatched requests
   router.get("*", (ctx, next) => {
+    const homePage = app?.options?.homePage ?? "/";
+    // homePage itself unmatched: redirecting again would loop forever
+    if (ctx.path === homePage.split("?")[0]) {
+      ctx.status = 404;
+      return;
+    }
     ctx.status = 302;
-    ctx.redirect(`${app?.options?.homePage ?? "/"}`);
+    ctx.redirect(homePage);
     next();
   });
 

@@ -2,5 +2,5 @@ const elpisCore = require("./elpis-core");
 
 elpisCore.start({
   name: "Elpis",
-  homePage: "/",
+  homePage: "/view/page1",
 });

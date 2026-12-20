@@ -1,6 +1,7 @@
 <template>
   <h1>Page 1</h1>
-  <input v-model="content" />
+  <el-input v-model="content" style="width: 300px"></el-input>
+  <div>{{content}}</div>
 </template>
 
 <script setup>

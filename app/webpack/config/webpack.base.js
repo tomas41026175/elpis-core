@@ -95,9 +95,10 @@ module.exports = {
 
   // Output configuration - defines output location and naming rules for bundled files
   // Includes output directory, filename patterns, publicPath settings, etc.
+  // dist output path, each env has diff output, so write in each file
   output: {
     filename: "js/[name]_[chunkhash:8].bundle.js",
-    path: path.join(process.cwd(), "./app/public/dist/prod"), // 暫時使用 prod 目錄
+    path: path.join(process.cwd(), "./app/public/dist/prod"), // use the prod dir for now
     publicPath: "/dist/prod/",
     crossOriginLoading: "anonymous", // Enable cross-origin loading for better security
   },

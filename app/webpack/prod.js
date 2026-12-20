@@ -4,7 +4,7 @@
  */
 
 const webpack = require("webpack");
-const webpackBaseConfig = require("./config/webpack.base");
+const webpackBaseConfig = require("./config/webpack.prod");
 
 console.log("\nBuilding...\n");
 

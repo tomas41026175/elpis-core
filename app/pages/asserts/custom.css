@@ -1,4 +1,5 @@
-html body {
+html,
+body {
   height: 100%;
 }
 
@@ -8,5 +9,5 @@ html body {
 
 input:-webkit-autofill {
   /* autofill bg color by cover*/
-  -webkit-box-shadow: 0 0 0ox 1000px #121212 inset;
+  -webkit-box-shadow: 0 0 0px 1000px #121212 inset;
 }

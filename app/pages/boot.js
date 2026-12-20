@@ -14,8 +14,8 @@ import { createRouter, createWebHashHistory } from "vue-router";
 /**
  * vue main entry for run vue
  * @param pageComponent vue entry component
- * @param route route list  
- * @pares libs page deps third package
+ * @param options.routes vue-router route list
+ * @param options.libs extra vue plugins passed to app.use
  */
 
 export default (pageComponent, { routes, libs } = {}) => {
@@ -24,7 +24,7 @@ export default (pageComponent, { routes, libs } = {}) => {
   // apply ElementUI
   app.use(ElementUI);
 
-  // import piniia
+  // apply pinia
   app.use(pinia);
 
   // import third package

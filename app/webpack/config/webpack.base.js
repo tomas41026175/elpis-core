@@ -12,26 +12,28 @@ const htmlWebpackPluginList = [];
 
 // relative pattern + cwd: an absolute pattern from path.resolve has "\\" on Windows, which glob reads as escapes
 const pagesPath = path.resolve(process.cwd(), "./app/pages");
-glob.sync("**/entry.*.js", { cwd: pagesPath, absolute: true }).forEach((file) => {
-  const entryName = path.basename(file, ".js");
-  // construct entry
-  pageEntries[entryName] = file;
-  // construct output static page
-  htmlWebpackPluginList.push(
-    new HtmlWebpackPlugin({
-      // final template output path
-      filename: path.resolve(
-        process.cwd(),
-        "./app/public/dist/",
-        `${entryName}.tpl`
-      ),
-      // target template file
-      template: path.resolve(process.cwd(), "./app/view/entry.tpl"),
-      // only include page chunk
-      chunks: [entryName],
-    })
-  );
-});
+glob
+  .sync("**/entry.*.js", { cwd: pagesPath, absolute: true })
+  .forEach((file) => {
+    const entryName = path.basename(file, ".js");
+    // construct entry
+    pageEntries[entryName] = file;
+    // construct output static page
+    htmlWebpackPluginList.push(
+      new HtmlWebpackPlugin({
+        // final template output path
+        filename: path.resolve(
+          process.cwd(),
+          "./app/public/dist/",
+          `${entryName}.tpl`,
+        ),
+        // target template file
+        template: path.resolve(process.cwd(), "./app/view/entry.tpl"),
+        // only include page chunk
+        chunks: [entryName],
+      }),
+    );
+  });
 
 /**
  * Base webpack build configuration
@@ -109,7 +111,7 @@ module.exports = {
     extensions: [".js", ".vue", ".less", ".css"],
     alias: {
       $pages: path.resolve(process.cwd(), "./app/pages"),
-      $commons: path.resolve(process.cwd(), "./app/pages/commons"),
+      $common: path.resolve(process.cwd(), "./app/pages/common"),
       $widgets: path.resolve(process.cwd(), "./app/pages/widgets"),
       $store: path.resolve(process.cwd(), "./app/pages/store"),
     },
@@ -123,9 +125,11 @@ module.exports = {
     // example:
     //   test: /\.js$/,
     new VueLoaderPlugin(),
-    // load vue to window context 
+    // load vue to window context
     new webpack.ProvidePlugin({
-      Vue: 'vue'
+      Vue: "vue",
+      axios: "axios",
+      _: "lodash",
     }),
 
     // defined global variable
@@ -154,23 +158,25 @@ module.exports = {
       maxAsyncRequests: 10, // max parallel requests per on-demand (async) load
       maxInitialRequests: 10, // max parallel requests at an entry point
       cacheGroups: {
-        vender: { // third-party dependencies
+        vender: {
+          // third-party dependencies
           test: /[\\/]node_modules[\\/]/, // bundle files under node_modules
-          name: 'vendor', // chunk name
+          name: "vendor", // chunk name
           priority: 20, // higher number wins when a module matches several groups
-          enforce: true,  // always create this chunk, ignoring minSize / minChunks / maxRequests limits
-          reuseExistingChunk: true // reuse an existing chunk instead of creating a duplicate
+          enforce: true, // always create this chunk, ignoring minSize / minChunks / maxRequests limits
+          reuseExistingChunk: true, // reuse an existing chunk instead of creating a duplicate
         },
-        common: { // shared business modules
-          name: 'common', // chunk name
+        common: {
+          // shared business modules
+          name: "common", // chunk name
           minChunks: 2, // shared once used by at least 2 chunks
           minSize: 1, // min chunk size in bytes to split
           priority: 10,
-          reuseExistingChunk: true
-        }
-      }
+          reuseExistingChunk: true,
+        },
+      },
     },
     // webpack runtime generatore code bundle to runtime.js
-    runtimeChunk: true
+    runtimeChunk: true,
   },
 };

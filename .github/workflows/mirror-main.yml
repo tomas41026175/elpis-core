@@ -1,0 +1,23 @@
+# Mirror main from elpis-learning to elpis-core so both repos keep identical history.
+name: Mirror main to elpis-core
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  mirror:
+    # Same file exists in elpis-core; only run on the source repo.
+    if: github.repository == 'tomas41026175/elpis-learning'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: pushing from a shallow clone is rejected.
+          fetch-depth: 0
+          # Otherwise the GITHUB_TOKEN auth header overrides the PAT below.
+          persist-credentials: false
+      # No --force: fails if elpis-core main has diverged instead of overwriting it.
+      - run: git push "https://x-access-token:${CORE_PUSH_TOKEN}@github.com/tomas41026175/elpis-core.git" HEAD:main
+        env:
+          CORE_PUSH_TOKEN: ${{ secrets.CORE_PUSH_TOKEN }}

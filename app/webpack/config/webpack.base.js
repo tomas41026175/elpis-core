@@ -123,6 +123,10 @@ module.exports = {
     // example:
     //   test: /\.js$/,
     new VueLoaderPlugin(),
+    // load vue to window context 
+    new webpack.ProvidePlugin({
+      Vue: 'vue'
+    }),
 
     // defined global variable
     new webpack.DefinePlugin({
@@ -130,65 +134,43 @@ module.exports = {
       __VUE_PROD_DEVTOOLS__: "false", // disable vue prod devtools
       __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false", // disable vue prod hydration mismatch details
     }),
-    ...htmlWebpackPluginList,
-    // // construct final page template for page1
-    // new HtmlWebpackPlugin({
-    //   // final template output path
-    //   filename: path.join(
-    //     process.cwd(),
-    //     "./app/public/dist/",
-    //     "entry.page1.tpl"
-    //   ),
-    //   // target template file
-    //   template: path.join(process.cwd(), "./app/view/entry.tpl"),
-    //   // inject script module
-    //   inject: "body",
-    //   // only include page1 chunk
-    //   chunks: ["entry.page1"],
-    //   minify: {
-    //     removeComments: true,
-    //     collapseWhitespace: true,
-    //     removeAttributeQuotes: true,
-    //   },
-    // }),
 
-    // // construct final page template for page2
-    // new HtmlWebpackPlugin({
-    //   // final template output path
-    //   filename: path.join(
-    //     process.cwd(),
-    //     "./app/public/dist/",
-    //     "entry.page2.tpl"
-    //   ),
-    //   // target template file
-    //   template: path.join(process.cwd(), "./app/view/entry.tpl"),
-    //   // inject script module
-    //   inject: "body",
-    //   // only include page2 chunk
-    //   chunks: ["entry.page2"],
-    //   minify: {
-    //     removeComments: true,
-    //     collapseWhitespace: true,
-    //     removeAttributeQuotes: true,
-    //   },
-    // }),
+    ...htmlWebpackPluginList,
   ],
 
   // Optimization configuration - controls bundling optimization behavior
   // Includes tree shaking (removing unused code), code splitting,
   // caching optimization, compression, and other performance-related settings
   optimization: {
+    /**
+     * bundle js to 3 types
+     * 1. vendor: third lib, deps on version update
+     * 2. common: business component shared code, less change
+     * 3. entry.{page}: page-specific business code that differs per entry, changes often
+     * goal: separate code by how often it changes, so browsers keep caching what didn't change
+     */
     splitChunks: {
-      chunks: "initial",
+      chunks: "all", // split both sync and async modules
+      maxAsyncRequests: 10, // max parallel requests per on-demand (async) load
+      maxInitialRequests: 10, // max parallel requests at an entry point
+      cacheGroups: {
+        vender: { // third-party dependencies
+          test: /[\\/]node_modules[\\/]/, // bundle files under node_modules
+          name: 'vendor', // chunk name
+          priority: 20, // higher number wins when a module matches several groups
+          enforce: true,  // always create this chunk, ignoring minSize / minChunks / maxRequests limits
+          reuseExistingChunk: true // reuse an existing chunk instead of creating a duplicate
+        },
+        common: { // shared business modules
+          name: 'common', // chunk name
+          minChunks: 2, // shared once used by at least 2 chunks
+          minSize: 1, // min chunk size in bytes to split
+          priority: 10,
+          reuseExistingChunk: true
+        }
+      }
     },
-    // minimizer: [
-    //   new TerserPlugin({
-    //     terserOptions: {
-    //       compress: {
-    //         drop_console: true,
-    //       },
-    //     },
-    //   }),
-    // ],
+    // webpack runtime generatore code bundle to runtime.js
+    runtimeChunk: true
   },
 };

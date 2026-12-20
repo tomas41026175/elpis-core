@@ -1,15 +1,18 @@
 {
-    "cSpell.words": [
-        "chunkhash",
-        "elpis",
-        "Numjucks"
-    ],
-    "files.associations": {
-        "*.tpl": "nunjucks"
-    },
-    "[nunjucks]": {
-        "editor.defaultFormatter": "monosans.djlint",
-        "editor.tabSize": 2
-    },
-    "djlint.profile": "nunjucks"
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": false,
+  "cSpell.words": [
+    "chunkhash",
+    "elpis",
+    "Numjucks"
+  ],
+  "files.associations": {
+    "*.tpl": "nunjucks"
+  },
+  "[nunjucks]": {
+    "editor.defaultFormatter": "monosans.djlint",
+    "editor.tabSize": 2
+  },
+  "djlint.profile": "nunjucks"
 }

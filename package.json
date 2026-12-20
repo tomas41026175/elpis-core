@@ -67,7 +67,6 @@
     "express": "^4.18.2",
     "file-loader": "^6.2.0",
     "ghooks": "~1.0.3",
-    "happypack": "^5.0.1",
     "html-webpack-inject-attributes-plugin": "^1.0.1",
     "html-webpack-plugin": "^5.5.3",
     "less-loader": "^11.1.3",

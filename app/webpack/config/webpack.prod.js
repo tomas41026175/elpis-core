@@ -1,16 +1,5 @@
-// shortcut: happypack (unmaintained) calls util.isRegExp, removed in Node 23; drop happypack or use Node 22 to remove this
-require('util').isRegExp ??= (v) => v instanceof RegExp;
 const path = require('path')
 const merge = require('webpack-merge')
-const os = require('os')
-const HappyPack = require('happypack')
-
-
-// muti-process build config
-const happypackCommonConfig = {
-    debug: false,
-    threadPool: HappyPack.ThreadPool({ size: os.cpus().length })
-}
 
 // import base
 const baseConfig = require('./webpack.base.js');
@@ -38,7 +27,10 @@ const webpackConfig = merge.smartStrategy({ 'module.rules.use': 'replace' })(bas
             test: /\.css$/,
             use: [
                 MiniCssExtractPlugin.loader,
-                'happypack/loader?id=css'
+                {
+                    loader: 'css-loader',
+                    options: { importLoaders: 1 }
+                }
             ]
         }, {
             test: /\.js$/,
@@ -46,9 +38,23 @@ const webpackConfig = merge.smartStrategy({ 'module.rules.use': 'replace' })(bas
             include: [
                 path.resolve(process.cwd(), "./app/pages")
             ],
-            use: ['happypack/loader?id=js']
+            use: [{
+                loader: 'babel-loader',
+                options: {
+                    presets: ['@babel/preset-env'],
+                    plugins: [
+                        '@babel/plugin-transform-runtime'
+                    ]
+                }
+            }]
         }
         ]
+    },
+    // webpack 5 persistent cache (node_modules/.cache/webpack): rebuilds only re-run loaders on changed files
+    // replaces happypack (unmaintained, breaks on Node 23+); invalidated when this config file changes
+    cache: {
+        type: 'filesystem',
+        buildDependencies: { config: [__filename] }
     },
     // personal custom - make webpack hints msg reduce, default:warning
     performance: {
@@ -68,29 +74,6 @@ const webpackConfig = merge.smartStrategy({ 'module.rules.use': 'replace' })(bas
         }),
         // opmitize & zip css resouce
         new CSSMiniMizerPlugin(),
-        // muti-precess for packgement JS, make speed up
-        new HappyPack({
-            ...happypackCommonConfig,
-            id: 'js',
-            loaders: [{
-                loader: 'babel-loader',
-                options: {
-                    presets: ['@babel/preset-env'],
-                    plugins: [
-                        '@babel/plugin-transform-runtime'
-                    ]
-                }
-            }]
-        }),
-        // muti-precess for packgement CSS
-        new HappyPack({
-            ...happypackCommonConfig,
-            id: 'css',
-            loaders: [{
-                path: 'css-loader',
-                options: { importLoaders: 1 }
-            }]
-        }),
         // crossorigin="anonymous": resource requests don't send user credentials (cookies, auth headers)
         new HtmlWebpackInjectAttributesPlugin({
             crossorigin: 'anonymous'

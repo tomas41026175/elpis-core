@@ -10,7 +10,8 @@
     "dev": "cross-env _ENV=local nodemon index.js",
     "beta": "cross-env _ENV=beta nodemon index.js",
     "production": "cross-env _ENV=production nodemon index.js",
-    "build:prod":"node ./app/webpack/prod.js"
+    "build:dev": "node --max_old_space_size=4096 ./app/webpack/dev.js",
+    "build:prod": "node ./app/webpack/prod.js"
   },
   "keywords": [],
   "author": "Tomas_Chang",

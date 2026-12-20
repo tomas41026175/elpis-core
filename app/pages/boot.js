@@ -1,10 +1,7 @@
 // initial vue
 import { createApp } from "vue";
 
-// import ElementUI
-import ElementUI from "element-plus";
-import "element-plus/theme-chalk/index.css";
-
+// global styles (Element Plus styles come per component, see webpack.base.js)
 import "./asserts/custom.css";
 
 import pinia from "$store";
@@ -20,9 +17,6 @@ import { createRouter, createWebHashHistory } from "vue-router";
 
 export default (pageComponent, { routes, libs } = {}) => {
   const app = createApp(pageComponent);
-
-  // apply ElementUI
-  app.use(ElementUI);
 
   // apply pinia
   app.use(pinia);

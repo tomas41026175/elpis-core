@@ -1,5 +1,8 @@
-const md5 = require("md5");
+import axios from "axios";
+import md5 from "md5";
 import { ElMessage } from "element-plus";
+// ElMessage is called from js, so the template resolver never sees it: import its style here
+import "element-plus/es/components/message/style/css";
 
 /**
  * frontend curl method

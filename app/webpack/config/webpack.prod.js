@@ -7,7 +7,6 @@ const baseConfig = require('./webpack.base.js');
 // import plugin
 const HtmlWebpackInjectAttributesPlugin = require('html-webpack-inject-attributes-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
-const CleanWebpackPlugin = require('clean-webpack-plugin')
 const CSSMiniMizerPlugin = require('css-minimizer-webpack-plugin')
 const TerserWebpackPlugin = require('terser-webpack-plugin')
 
@@ -15,15 +14,30 @@ const TerserWebpackPlugin = require('terser-webpack-plugin')
 // replace (not append) base loaders for rules with the same test, otherwise style-loader + MiniCssExtract and babel run twice
 const webpackConfig = merge.smartStrategy({ 'module.rules.use': 'replace' })(baseConfig, {
     mode: 'production',
+    // emit .map files without the sourceMappingURL comment: browsers don't load them,
+    // an error tracker can map stack traces later (the files are still under app/public, so not secret)
+    devtool: 'hidden-source-map',
     // prod output config
     output: {
-        filename: "js/[name]_[chunkhash:8].bundle.js",
+        // contenthash: a file is renamed only when its own content changes (chunkhash also changed on CSS-only edits)
+        filename: "js/[name]_[contenthash:8].bundle.js",
         path: path.join(process.cwd(), "./app/public/dist/prod"), // use the prod dir for now
         publicPath: "/dist/prod/",
         crossOriginLoading: "anonymous", // Enable cross-origin loading for better security
+        clean: true, // empty dist/prod before each build; leaves dist/dev and the .tpl files alone
     },
     module: {
         rules: [{
+            test: /\.less$/,
+            use: [
+                MiniCssExtractPlugin.loader,
+                {
+                    loader: 'css-loader',
+                    options: { importLoaders: 1 }
+                },
+                'less-loader'
+            ]
+        }, {
             test: /\.css$/,
             use: [
                 MiniCssExtractPlugin.loader,
@@ -56,20 +70,10 @@ const webpackConfig = merge.smartStrategy({ 'module.rules.use': 'replace' })(bas
         type: 'filesystem',
         buildDependencies: { config: [__filename] }
     },
-    // personal custom - make webpack hints msg reduce, default:warning
-    performance: {
-        hints: false
-    },
     plugins: [
-        // clear pulic/dist index before build
-        new CleanWebpackPlugin(['public/dist'], {
-            root: path.resolve(process.cwd(), './app/'),
-            exclude: [],
-            verbose: true,
-            dry: false
-        }),
-        // extract shared CSS into separate files; keep non-shared CSS inline
+        // extract all CSS into files; filename covers entry/vendor chunks, chunkFilename lazy ones
         new MiniCssExtractPlugin({
+            filename: 'css/[name]_[contenthash:8].bundle.css',
             chunkFilename: 'css/[name]_[contenthash:8].bundle.css'
         }),
         // opmitize & zip css resouce
@@ -85,8 +89,7 @@ const webpackConfig = merge.smartStrategy({ 'module.rules.use': 'replace' })(bas
         minimize: true,
         minimizer: [
             new TerserWebpackPlugin({
-                cache: true,   // enable cache boost build time
-                parallel: true, // use muti core cpu make terzer time up
+                parallel: true, // minify on several CPU cores (results are cached by webpack's filesystem cache)
                 terserOptions: {
                     compress: {
                         drop_console: true // clear console log

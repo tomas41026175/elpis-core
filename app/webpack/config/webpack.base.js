@@ -3,6 +3,9 @@ const { VueLoaderPlugin } = require("vue-loader");
 const webpack = require("webpack");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const glob = require("fast-glob");
+// unplugin-vue-components is ESM-only; Node 22+ can require() it (needs Node >= 20.19)
+const Components = require("unplugin-vue-components/webpack");
+const { ElementPlusResolver } = require("unplugin-vue-components/resolvers");
 
 /**
  * Dynamic construct page entries and htmlWebpackPluginList
@@ -40,8 +43,7 @@ glob
  * Used for bundling frontend assets with Vue single-file component support
  */
 module.exports = {
-  // Webpack mode - determines the default optimizations
-  mode: "production",
+  // mode, output and devtool are set per env (webpack.dev.js / webpack.prod.js)
 
   // Entry point configuration - specifies the starting file for webpack bundling
   // Set to JavaScript entry files that create Vue app instances and mount them
@@ -69,14 +71,11 @@ module.exports = {
         include: [path.resolve(process.cwd(), "./app/pages")], // only compile app/pages to speed up build
       },
       {
-        test: /\.(png|jpg|gif|jpe[g])$/,
-        use: {
-          loader: "url-loader",
-          options: {
-            limit: 300,
-            esModule: false,
-          },
-        },
+        // webpack 5 asset modules replace url-loader: inline as data url under 300 bytes, else emit a file
+        test: /\.(png|jpe?g|gif)$/,
+        type: "asset",
+        parser: { dataUrlCondition: { maxSize: 300 } },
+        generator: { filename: "images/[name]_[contenthash:8][ext]" },
       },
       {
         test: /\.less$/,
@@ -87,22 +86,12 @@ module.exports = {
         use: ["style-loader", "css-loader"],
       },
       {
-        test: /\.(eot|svg|ttf|woff|woff2)$/,
-        use: {
-          loader: "file-loader",
-        },
+        // replaces file-loader: always emit a file
+        test: /\.(eot|svg|ttf|woff2?)$/,
+        type: "asset/resource",
+        generator: { filename: "fonts/[name]_[contenthash:8][ext]" },
       },
     ],
-  },
-
-  // Output configuration - defines output location and naming rules for bundled files
-  // Includes output directory, filename patterns, publicPath settings, etc.
-  // dist output path, each env has diff output, so write in each file
-  output: {
-    filename: "js/[name]_[chunkhash:8].bundle.js",
-    path: path.join(process.cwd(), "./app/public/dist/prod"), // use the prod dir for now
-    publicPath: "/dist/prod/",
-    crossOriginLoading: "anonymous", // Enable cross-origin loading for better security
   },
 
   // Path resolution configuration - sets module resolution rules
@@ -125,11 +114,11 @@ module.exports = {
     // example:
     //   test: /\.js$/,
     new VueLoaderPlugin(),
-    // load vue to window context
-    new webpack.ProvidePlugin({
-      Vue: "vue",
-      axios: "axios",
-      _: "lodash",
+    // Element Plus on demand: components used in templates are imported with their css,
+    // so only what the pages use ends up in the bundle (instead of app.use(ElementPlus))
+    Components({
+      resolvers: [ElementPlusResolver()],
+      dts: false,
     }),
 
     // defined global variable

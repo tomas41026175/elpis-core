@@ -8,7 +8,7 @@
  * @returns {typeof ProjectController} ProjectController class (instantiated by the controller loader)
  */
 module.exports = (app) => {
-  const BaseController = require("./base")(app);
+  const BaseController = require("./base.js")(app);
 
   /**
    * Controller for `/api/project/*` routes.
@@ -17,39 +17,40 @@ module.exports = (app) => {
    * @class
    * @extends BaseController
    */
-  class ProjectController extends BaseController {
-    /**
-     * Get Project List
-     *
-     * Retrieves a list of projects from the project service.
-     * Before this runs, the global middleware has already:
-     * - verified the request signature (`s_sign` / `s_t` headers, api-sign-verify)
-     * - validated the query against `app/router-schema/project.js` (api-params-verify)
-     *
-     * @route GET /api/project/list
-     * @param {import('koa').Context} ctx - Koa context object
-     * @param {object} ctx.query - Query parameters
-     * @param {string} ctx.query.project_key - Project key (required by router schema)
-     * @returns {Promise<void>} Writes the response to `ctx.body` via `this.success`
-     *
-     * @todo Pass `ctx.query` instead of `ctx.request.body` (a GET request has no body)
-     *       once `projectService.getList` accepts filter params.
-     *
-     * @example
-     * // GET /api/project/list?project_key=123
-     * // Returns: { success: true, data: [{ id, name, description, createdAt, updatedAt }, ...], metaData: {} }
-     */
-    async getList(ctx) {
-      // Extract project service from app services
-      const { project: projectService } = app.service;
+  return class ProjectController extends BaseController {
+    /** 
+     *  get all model & project schema data
+    */
+    async getModelList(ctx) {
+      const { project: projectService } = app.service
+      const modelList = await projectService.getModelList();
+      /** 
+       * return result only keyData
+      */
+      const dtoModelList = modelList.reduce((preList, item) => {
+        const { model, project } = item
 
-      // Get project list from service layer
-      const projectList = await projectService.getList(ctx.request.body);
+        //construct model key data
+        const { key, name, desc } = model
+        const dtoModel = { key, name, desc }
 
-      // Return success response with project data
-      this.success(ctx, projectList);
+
+        //construct porject key data
+        const dtoProject = Object.keys(project).reduce((preObj, projKey) => {
+          const { key, name, desc, homePage } = project[projKey]
+          preObj[projKey] = { key, name, desc, homePage }
+          return preObj
+        }, {})
+
+        preList.push({
+          model: dtoModel,
+          project: dtoProject
+        })
+
+        return preList
+      }, [])
+
+      this.success(ctx, dtoModelList)
     }
   }
-
-  return ProjectController;
 };

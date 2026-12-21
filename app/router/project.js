@@ -11,19 +11,5 @@
 module.exports = (app, router) => {
   // Get project controller from app controllers
   const { project: projectController } = app.controller;
-
-  /**
-   * GET /api/project/list
-   * 
-   * Retrieves a list of projects.
-   * 
-   * @route GET /api/project/list
-   * @param {object} query - Query parameters
-   * @param {string} query.project_key - Project key identifier
-   * @returns {object} Project list response
-   */
-  router.get(
-    "/api/project/list",
-    projectController.getList.bind(projectController)
-  );
+  router.get('/api/project/model_list', projectController.getModelList.bind(projectController))
 };

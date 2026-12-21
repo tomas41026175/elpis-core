@@ -52,5 +52,11 @@
     "$": true,
     "axios": true,
     "Vue": true
-  }
+  },
+  "overrides": [
+    {
+      "files": ["test/**/*.js"],
+      "env": { "mocha": true }
+    }
+  ]
 }

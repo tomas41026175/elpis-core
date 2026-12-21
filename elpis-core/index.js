@@ -31,8 +31,8 @@ module.exports = {
    * @param {string} [options.homePage="/"] - Redirect target for unmatched routes and missing templates
    * @param {number} [options.port] - Server port (fallback: `process.env.PORT`, then 8080)
    * @param {string} [options.host] - Server host (fallback: `process.env.IP`, then "0.0.0.0")
-   * @returns {void}
-   * 
+   * @returns {import('koa')} The Koa app, e.g. for supertest
+   *
    * @example
    * const elpis = require('./elpis-core');
    * elpis.start({ port: 3000, homePage: '/dashboard' });
@@ -91,5 +91,7 @@ module.exports = {
     } catch (error) {
       console.error("-- [exception] server failed to start --", error);
     }
+
+    return app;
   },
 };

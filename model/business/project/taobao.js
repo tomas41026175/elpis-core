@@ -1,0 +1,43 @@
+module.exports = {
+    name: 'taobao',
+    desc: 'taobao system',
+    homePage: '',
+    menu: [{
+        key: 'order',
+        moduleType: 'iframe',
+        iframeConfig: {
+            path: 'http://www.baidu.com'
+        }
+    }, {
+        key: 'operating',
+        name: '運營活動',
+        menuType: 'module',
+        moduleType: 'sider',
+        siderConfig: {
+            menu: [{
+                key: 'coupon',
+                name: '優惠卷',
+                menuType: 'module',
+                customConfig: {
+                    path: '/todo'
+                },
+            },
+            {
+                key: 'limited',
+                name: '限量購',
+                menuType: 'module',
+                customConfig: {
+                    path: '/todo'
+                }
+            },
+            {
+                key: 'festival',
+                name: '節日活動',
+                menuType: 'module',
+                customConfig: {
+                    path: '/todo'
+                },
+            }]
+        }
+    },]
+}

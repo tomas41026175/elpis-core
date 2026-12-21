@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "cross-env _ENV=local PORT=0 mocha --exit 'test/**/*.js'",
     "lint": "eslint --quiet --ext .js,.vue .",
     "start": "node index.js",
     "dev": "cross-env _ENV=local nodemon index.js",

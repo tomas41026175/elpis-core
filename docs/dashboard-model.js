@@ -1,5 +1,5 @@
 {
-    mode: 'dashboard';
+    model: 'dashboard';
     name: '';
     desc: '';
     icon: '';
@@ -34,7 +34,7 @@
             api: '', // data source api - follow RESTful
             schema: {  // template schema
                 type: 'object',
-                properies: {
+                properties: {
                     key: {
                         ...schema,
                         type: '', // string type
@@ -44,7 +44,7 @@
             },
             tableConfig: {},
             searchConfig: {}, //searchBar config
-            conponents: {},
+            components: {},
         },
 
     }];

@@ -3,6 +3,7 @@ import { createApp } from "vue";
 
 // global styles (Element Plus styles come per component, see webpack.base.js)
 import "./asserts/custom.css";
+import "element-plus/theme-chalk/dark/css-vars.css"
 
 import pinia from "$store";
 

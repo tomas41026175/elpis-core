@@ -19,6 +19,23 @@ module.exports = (app) => {
    */
   return class ProjectService extends BaseService {
     /**
+     * get all projects of the model that owns projKey,
+     * or every project when projKey is not given
+     */
+    async getList({ projKey }) {
+      return modelList.reduce((preList, modelItem) => {
+        const { project } = modelItem
+
+        if (projKey && !project[projKey]) return preList
+        
+        for (const pKey in project) {
+          preList.push(project[pKey])
+        }
+        return preList
+      }, [])
+    }
+
+    /**
      *  get all model & project schema data
      */
     async getModelList() {

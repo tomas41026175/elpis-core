@@ -19,6 +19,25 @@ module.exports = (app) => {
    */
   return class ProjectController extends BaseController {
     /** 
+     * get all projects of the model that owns proj_key,
+     * or every project when proj_key is not given
+    */
+    async getList(ctx) {
+      const { proj_key: projKey } = ctx.request.query
+
+      const { project: projectService } = app.service
+      const projectList = await projectService.getList({ projKey })
+
+      // construct key data list
+      const dtoProjectList = projectList.map(item => {
+        const { modelKey, key, name, desc, homePage } = item
+        return ({ modelKey, key, name, desc, homePage })
+      })
+
+      this.success(ctx, dtoProjectList)
+    }
+
+    /** 
      *  get all model & project schema data
     */
     async getModelList(ctx) {

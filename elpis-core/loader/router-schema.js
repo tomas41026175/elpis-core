@@ -19,7 +19,7 @@ const { sep } = path;
  * // 
  * // Each schema file should export:
  * // module.exports = {
- * //   'api/project/list': {
+ * //   '/api/project/list': {
  * //     get: {
  * //       query: { type: 'object', properties: {...}, required: [...] }
  * //     }

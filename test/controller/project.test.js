@@ -63,6 +63,32 @@ describe('test project relate api', function () {
     assert(resData.every(item => item.modelKey === modelKey))
   })
 
+  it('GET /api/project/list with invalid proj_key', async () => {
+    // a repeated query key is parsed as an array, but the schema wants a string
+    let tmpRequest = request.get('/api/project/list?proj_key=a&proj_key=b')
+    tmpRequest = tmpRequest.set('s_t', st)
+    tmpRequest = tmpRequest.set('s_sign', md5(`${signKey}_${st}`))
+    const res = await tmpRequest
+
+    assert(res.body.success === false)
+    assert(res.body.code === 400)
+  })
+
+  it('GET /api/project/list/ (trailing slash) still validates params', async () => {
+    let tmpRequest = request.get('/api/project/list/?proj_key=a&proj_key=b')
+    tmpRequest = tmpRequest.set('s_t', st)
+    tmpRequest = tmpRequest.set('s_sign', md5(`${signKey}_${st}`))
+    const res = await tmpRequest
+
+    assert(res.body.code === 400)
+  })
+
+  it('GET /API/project/list (upper case) does not skip the signature check', async () => {
+    const res = await request.get('/API/project/list')
+
+    assert(res.body.success !== true)
+  })
+
   it('GET /api/project/model_list', async () => {
     let tmpRequest = request.get('/api/project/model_list')
     tmpRequest = tmpRequest.set('s_t', st)

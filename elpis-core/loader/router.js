@@ -33,7 +33,9 @@ module.exports = (app) => {
   const routerPath = path.resolve(app.businessPath, `.${sep}router`);
 
   // Step 2: Create router instance
-  const router = new KoaRouter();
+  // sensitive: otherwise /API/xxx reaches the handler but skips middleware that checks for "/api/"
+  const router = new KoaRouter({ sensitive: true });
+  app.router = router;
 
   // Step 3: Load and register all router files
   // fast-glob treats "\\" as escape: absolute Windows patterns match nothing, so glob relative to cwd

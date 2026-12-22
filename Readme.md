@@ -92,7 +92,7 @@ config → middleware → router-schema → controller → service → extend
 | `app/controller/**` | `(app) => class`，loader 會 `new` | `app.controller.*` |
 | `app/service/**` | `(app) => class`，loader 會 `new` | `app.service.*` |
 | `app/middleware/**` | `(app) => async (ctx, next) => {}` | `app.middlewares.*` |
-| `app/router-schema/**` | `{ "api/xxx": { get: { query: {...} } } }` | 合併到 `app.routerSchema` |
+| `app/router-schema/**` | `{ "/api/xxx": { get: { query: {...} } } }` | 合併到 `app.routerSchema` |
 | `app/router/**` | `(app, router) => {}` | 註冊到 koa-router |
 | `app/extend/*.js`（只掃頂層） | `(app) => any` | `app.<檔名>`，與 app 既有屬性同名時跳過 |
 
@@ -116,7 +116,7 @@ config → middleware → router-schema → controller → service → extend
 ```js
 // app/router-schema/project.js：參數驗證
 module.exports = {
-  "api/project/list": {
+  "/api/project/list": {
     get: {
       query: {
         type: "object",

@@ -92,7 +92,7 @@ For example, `app/controller/demo-module/custom-controller.js` is mounted at `ap
 | `app/controller/**` | `(app) => class`, instantiated by the loader | `app.controller.*` |
 | `app/service/**` | `(app) => class`, instantiated by the loader | `app.service.*` |
 | `app/middleware/**` | `(app) => async (ctx, next) => {}` | `app.middlewares.*` |
-| `app/router-schema/**` | `{ "api/xxx": { get: { query: {...} } } }` | Merged into `app.routerSchema` |
+| `app/router-schema/**` | `{ "/api/xxx": { get: { query: {...} } } }` | Merged into `app.routerSchema` |
 | `app/router/**` | `(app, router) => {}` | Registered on koa-router |
 | `app/extend/*.js` (top level only) | `(app) => any` | `app.<file name>`; skipped if app already has a property with that name |
 
@@ -116,12 +116,11 @@ Taking `GET /api/project/list` as an example, four files are needed.
 ```js
 // app/router-schema/project.js: parameter validation
 module.exports = {
-  "api/project/list": {
+  "/api/project/list": {
     get: {
       query: {
         type: "object",
-        properties: { project_key: { type: "string" } },
-        required: ["project_key"],
+        properties: { proj_key: { type: "string" } },
       },
     },
   },

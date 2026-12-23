@@ -4,12 +4,15 @@ const ajv = new Ajv();
 /**
  * API Parameters Validation Middleware
  * 
- * This middleware validates HTTP request parameters (body, query, headers, params) 
- * against predefined JSON schemas for API routes. It ensures data integrity and 
- * prevents invalid requests from reaching the business logic layer.
+ * Validates the headers, query, path params and body of API requests against the
+ * JSON schemas in `app.routerSchema`, looked up by route path and HTTP method.
+ * Only paths containing `/api/` are checked; a route without a schema is let through.
+ *
+ * Stops at the first part that fails and responds HTTP 200 with
+ * `{ success: false, message: "request validate failed: ...", code: 400, errors }`.
  * 
- * @param {import('koa').Application} app - Koa application instance containing router schemas
- * @returns {Function} Koa middleware function
+ * @param {import('koa')} app - Koa application instance containing router schemas
+ * @returns {import('koa').Middleware} Koa middleware function
  * 
  * @example
  * // Usage in app/middleware.js
@@ -18,12 +21,11 @@ const ajv = new Ajv();
  * @example
  * // Schema configuration in app/router-schema/project.js
  * module.exports = {
- *   'api/project/list': {
+ *   '/api/project/list': {
  *     get: {
  *       query: {
  *         type: 'object',
- *         properties: { project_key: { type: 'string' } },
- *         required: ['project_key']
+ *         properties: { proj_key: { type: 'string' } }
  *       }
  *     }
  *   }
@@ -38,7 +40,11 @@ module.exports = (app) => {
 
     // Step 2: Extract request parameters for validation
     const { query, body, headers } = ctx.request;
-    const { path, method, params } = ctx;
+    const { path, method } = ctx;
+    // Ask the router which route will handle this request (first match runs first).
+    // ctx.params is not set yet, this middleware runs before the router
+    const route = app.router.match(path, method).pathAndMethod.find((layer) => layer.methods.length);
+    const params = route?.params(path, route.captures(path));
 
     // Step 3: Log request parameters for debugging purposes
     app.logger.info(`[${method} ${path}] body: ${JSON.stringify(body)}`);
@@ -47,9 +53,8 @@ module.exports = (app) => {
     app.logger.info(`[${method} ${path}] headers: ${JSON.stringify(headers)}`);
 
     // Step 4: Get validation schema for current route and HTTP method
-    // Convert path from "/api/project/list" to "api/project/list" to match schema keys
-    const schemaKey = path.startsWith("/") ? path.substring(1) : path;
-    const schema = app.routerSchema[schemaKey]?.[method.toLowerCase()];
+    // Schema keys are the route path as registered, e.g. "/api/project/list" or "/api/project/:id"
+    const schema = app.routerSchema[route?.path]?.[method.toLowerCase()];
 
     // Step 5: Skip validation if no schema is defined for this route
     if (!schema) {
@@ -70,7 +75,7 @@ module.exports = (app) => {
     
     // Log validation pairs for debugging
     app.logger.info(
-      `[${method} ${schemaKey}] validationPairs: ${JSON.stringify(
+      `[${method} ${path}] validationPairs: ${JSON.stringify(
         validationPairs
       )}`
     );

@@ -2,10 +2,9 @@ const path = require('path')
 const merge = require('webpack-merge')
 const webpack = require('webpack')
 
-// import base
 const baseConfig = require('./webpack.base.js')
 
-// devServer config
+// also used by app/webpack/dev.js to start the server
 const DEV_SERVER_CONFIG = {
   HOST: '127.0.0.1',
   PORT: 9002,
@@ -24,22 +23,20 @@ const entry = Object.fromEntries(
   Object.entries(baseConfig.entry).map(([name, file]) => [name, [file, HMR_CLIENT]])
 )
 
-// dev webpack config
+/** @type {import('webpack').Configuration} Base config + HMR, bundles served from memory */
 const webpackConfig = merge.smart({ ...baseConfig, entry }, {
   mode: 'development',
   // map errors and console logs back to the original source lines
   devtool: 'eval-cheap-module-source-map',
 
-  // dev output config
   output: {
     // no hash in dev: bundles live in memory and every rebuild is fetched fresh anyway
     filename: "js/[name].bundle.js",
     path: path.resolve(process.cwd(), "./app/public/dist/dev"), // use the dev dir for now
     publicPath: `${DEV_SERVER_URL}/public/dist/dev/`, // absolute url: pages are served by koa on another port
   },
-  // dev stage plugin
   plugins: [
-    //  hot reload: allow module change on  runtime
+    // swap changed modules in the browser without a full reload
     new webpack.HotModuleReplacementPlugin({
       multiStep: false
     })
@@ -47,8 +44,6 @@ const webpackConfig = merge.smart({ ...baseConfig, entry }, {
 })
 
 module.exports = {
-  // webpack config
   webpackConfig,
-  // dev server config provide for dev.js
   DEV_SERVER_CONFIG
 }

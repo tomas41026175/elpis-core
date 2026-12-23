@@ -4,21 +4,19 @@
  * Provides common functionality for all controllers including standardized
  * response methods for success and error cases.
  *
- * @param {import('koa').Application} app - Koa application instance
- * @returns {typeof BaseController} BaseController class, extended by other controllers
+ * @param {import('koa')} app - Koa application instance
+ * @returns BaseController class, extended by other controllers
  */
 module.exports = (app) => {
   /**
    * Parent class of every controller; not mounted on its own route.
-   *
-   * @class
    */
   class BaseController {
     /**
      * Initialize base controller with app instance and configuration
      */
     constructor() {
-      /** @type {import('koa').Application} */
+      /** @type {import('koa')} */
       this.app = app;
       /** @type {object} Merged config, see config loader */
       this.config = app.config;
@@ -55,12 +53,12 @@ module.exports = (app) => {
      *
      * @param {import('koa').Context} ctx - Koa context object
      * @param {string} message - Error message
-     * @param {number} code - Business error code
+     * @param {number} code - Business error code, e.g. 50000 (400 and 445 are used by the validation and signature middleware)
      * @returns {void}
      *
      * @example
-     * this.fail(ctx, "User not found", 404);
-     * // Returns: { success: false, message: "...", code: 404 }
+     * this.fail(ctx, "get project failed", 50000);
+     * // Returns: { success: false, message: "get project failed", code: 50000 }
      */
     fail(ctx, message, code) {
       ctx.body = {

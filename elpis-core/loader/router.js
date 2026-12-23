@@ -6,10 +6,15 @@ const KoaRouter = require("koa-router");
 /**
  * Router Loader
  * 
- * Dynamically loads all router files from the app/router directory
- * and registers them with the Koa application.
+ * Loads every file under app/router, registers its routes and mounts the router
+ * on `app.router`. Paths are case sensitive.
+ *
+ * A file that throws while loading is logged and skipped, so its routes do not exist.
+ *
+ * Unmatched GET requests are redirected (302) to `app.options.homePage`;
+ * if homePage itself is unmatched, it answers 404 instead of looping.
  * 
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {void}
  * 
  * @example
@@ -18,29 +23,27 @@ const KoaRouter = require("koa-router");
  * //   ├── project.js
  * //   └── view.js
  * // 
- * // Each router file should export:
+ * // Each router file must export:
  * // module.exports = (app, router) => {
  * //   const { project } = app.controller;
  * //   // bind: the handler is called without its instance, so `this` would be lost
  * //   router.get('/api/endpoint', project.getList.bind(project));
  * // };
- * //
- * // Unmatched GET requests are redirected (302) to `app.options.homePage`;
- * // if homePage itself is unmatched, it answers 404 instead of looping.
  */
 module.exports = (app) => {
   // Step 1: Define router directory path
   const routerPath = path.resolve(app.businessPath, `.${sep}router`);
 
   // Step 2: Create router instance
-  const router = new KoaRouter();
+  // sensitive: otherwise /API/xxx reaches the handler but skips middleware that checks for "/api/"
+  const router = new KoaRouter({ sensitive: true });
+  app.router = router;
 
   // Step 3: Load and register all router files
   // fast-glob treats "\\" as escape: absolute Windows patterns match nothing, so glob relative to cwd
   const fileList = glob.sync("**/*.js", { cwd: routerPath, absolute: true });
   fileList.forEach((file) => {
     try {
-      // Each router file should export a function that receives (app, router)
       require(path.resolve(file))(app, router);
     } catch (error) {
       console.error(`-- [exception] failed to load router: ${file} --`, error.message);

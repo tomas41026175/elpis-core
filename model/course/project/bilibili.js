@@ -1,6 +1,7 @@
 module.exports = {
     name: 'bilibili course',
     desc: 'bilibili course manage system',
+    homePage: '',
     menu: [{
         key: 'video',
         name: '影片管理(B)'

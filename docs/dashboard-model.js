@@ -3,23 +3,25 @@
     name: '';
     desc: '';
     icon: '';
-    homePage: ''; //home page config
+    homePage: ''; // path of the project's home page
     // header menu
     menu: [{
-        key: '', //menu unique desc
+        key: '', // unique in the menu; a project item overrides the model item with the same key
         name: '', // menu name
         menuType: '', // enum group / module
 
-        // when menuType === group can type
+        // menuType === group
         subMenu: [{
-            // reducable menu
+            // recursive: same fields as a menu item
         }],
-        moduleType: '', // enum: iframe / schema / custom
+        moduleType: '', // enum: sider / iframe / schema / custom, when menuType === module
 
         // moduleType === sider
-        siderConfig: [{
-            // reducable menu item (without moduleType === sider)
-        }],
+        siderConfig: {
+            menu: [{
+                // recursive: same fields as a menu item (without moduleType === sider)
+            }],
+        },
 
         // moduleType === iframe
         iframeConfig: {
@@ -29,21 +31,21 @@
         // moduleType === custom
         customConfig: {},
 
-        // moduleType === schema 
+        // moduleType === schema
         schemaConfig: {
-            api: '', // data source api - follow RESTful
-            schema: {  // template schema
+            api: '', // data source API, RESTful
+            schema: {  // JSON Schema of one record
                 type: 'object',
                 properties: {
                     key: {
                         ...schema,
-                        type: '', // string type
-                        label: '' // 
+                        type: '', // data type, e.g. string
+                        label: '' // display name
                     }
                 }
             },
             tableConfig: {},
-            searchConfig: {}, //searchBar config
+            searchConfig: {}, // search bar config
             components: {},
         },
 

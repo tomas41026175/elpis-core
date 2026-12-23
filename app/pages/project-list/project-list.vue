@@ -3,14 +3,14 @@
     <template #main-content>
       <div v-loading="loading">
         <div v-for="item in modelList" :key="item.model?.key">
-          <!-- show model -->
+          <!-- model name -->
           <div class="model-panel">
             <el-row type="flex" align="middle">
               <div class="title">{{ item.model?.name }}</div>
             </el-row>
             <div class="divider"></div>
           </div>
-          <!-- show project -->
+          <!-- one card per project of this model -->
           <el-row class="project-list">
             <el-card v-for="projItem in item.project" :key="projItem.key" class="project-card">
               <template #header>
@@ -41,6 +41,14 @@ import headerContainer from '$widgets/header-container/header-container.vue'
 const loading = ref(false)
 
 const modelList = ref([])
+
+/**
+ * Load every model with its projects into `modelList`.
+ * On failure the list stays as it is. $curl shows a message for API errors, but not
+ * for a timeout or a network error.
+ *
+ * @returns {Promise<void>}
+ */
 const getModelList = async () => {
   loading.value = true
   const res = await $curl({
@@ -58,6 +66,13 @@ const getModelList = async () => {
 onMounted(() => {
   getModelList();
 })
+
+/**
+ * Click handler of a project card's enter button.
+ * Not implemented yet: only logs, it does not open the project.
+ *
+ * @param {object} projItem - The clicked project, e.g. `{ key, name, desc, homePage }`
+ */
 const onEnter = (projItem) => {
   console.log('redirect to home page')
 }

@@ -3,10 +3,13 @@ const loadModules = require("./base");
 /**
  * Middleware Loader
  * 
- * Dynamically loads all middleware files from the app/middleware directory
- * and organizes them into a hierarchical structure accessible via app.middlewares.
+ * Loads every file under app/middleware and mounts what it returns on
+ * `app.middlewares` by its path (kebab-case => camelCase).
+ *
+ * Each middleware file must export `(app) => async (ctx, next) => {}`.
+ * Loading does not activate it: register it in app/middleware.js with `app.use`.
  * 
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {void}
  * 
  * @example

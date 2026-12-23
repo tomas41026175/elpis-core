@@ -9,7 +9,7 @@ const log4js = require("log4js");
  * Mounted twice: this file sets `app.logger`, and the extend loader also
  * mounts the return value as `app.log` (from the file name).
  *
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {Console | import('log4js').Logger} The logger, also assigned to `app.logger`
  *
  * @example
@@ -19,14 +19,14 @@ module.exports = (app) => {
   let logger;
 
   if (app.$env.isLocal()) {
-    // print log to console
+    // console only
     logger = console;
   } else {
-    // print log to file
+    // console and file
     log4js.configure({
       appenders: {
         console: { type: "console" },
-        // log file slice by date
+        // one file per day
         dateFile: {
           type: "dateFile",
           filename: "./logs/application.log",

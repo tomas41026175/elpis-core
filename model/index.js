@@ -1,16 +1,22 @@
-// model loader
 const _ = require('lodash')
 const glob = require('fast-glob')
 const path = require('path')
 
-// Project extends model: project fields override model fields
+/**
+ * Merge a project onto its model without changing either of them.
+ *
+ * - Plain fields: the project's value wins
+ * - Objects: merged recursively
+ * - Arrays: items are matched by `key`. In both => merged recursively, only in
+ *   the model => kept, only in the project => added at the end
+ *
+ * @param {object} model - Model config, or one of its array items when called recursively
+ * @param {object} project - Project config, or the array item with the same key
+ * @returns {object} A new merged object
+ */
 const projectExtendModel = (model, project) => {
     return _.mergeWith({}, model, project, (modelValue, projectValue) => {
         if (Array.isArray(modelValue) && Array.isArray(projectValue)) {
-            // Array items are matched by key, since project extends model:
-            //  in project (O) in model (O) => override
-            //  in project (O) in model (X) => add
-            //  in project (X) in model (O) => keep
             const findByKey = (list, key) => list.find(item => item.key === key)
 
             // Override + keep: walk the model, merge recursively if project has the same key, else keep as is
@@ -29,24 +35,35 @@ const projectExtendModel = (model, project) => {
 }
 
 /**
- * Load model/**: merge each model with its projects
- * @returns {Array<{ model: object, project: { [projectKey]: object } }>}
+ * Model Loader
  *
-    [{
-        model:${model},
-        project:{
-            proj1:${proj1},
-            proj2:{proj2}
-        }
-    },...]
- * 
- * model/
- *   business/
- *     model.js          -> modelKey 'business'
- *     project/
- *       pdd.js          -> projectKey 'pdd'
- *       taobao.js
- *   index.js            -> this file, skipped
+ * Reads every model and its projects from the model folder and merges each
+ * project with its model. File names become the keys.
+ *
+ * Must run after `app.baseDir` is set.
+ *
+ * @param {import('koa')} app - Koa application instance
+ * @returns {Array<{ model: object, project: Record<string, object> }>} One item per model;
+ *   `project` is keyed by project key, and each project also gets `key` and `modelKey`
+ *
+ * @example
+ * // File structure:
+ * // model/
+ * //   ├── business/
+ * //   │   ├── model.js        => model key "business"
+ * //   │   └── project/
+ * //   │       ├── pdd.js      => project key "pdd"
+ * //   │       └── taobao.js   => project key "taobao"
+ * //   └── index.js            => this file, skipped
+ * //
+ * // Results in:
+ * // [{
+ * //   model: { key: "business", name, menu, ... },
+ * //   project: {
+ * //     pdd: { key: "pdd", modelKey: "business", name, menu, ... },
+ * //     taobao: { ... }
+ * //   }
+ * // }]
  */
 module.exports = (app) => {
     const modelDir = path.resolve(app.baseDir, 'model')

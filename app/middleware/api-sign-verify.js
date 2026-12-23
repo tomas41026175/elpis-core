@@ -15,7 +15,7 @@ const md5 = require("md5");
  * On failure responds HTTP 200 with
  * `{ success: false, message: "signature not correct!!! or timestamp is expired", code: 445 }`.
  *
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {import('koa').Middleware} Koa middleware function
  *
  * @example

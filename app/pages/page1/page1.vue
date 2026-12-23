@@ -27,17 +27,6 @@ onMounted(async () => {
   
   tableData.value = res.data;
 });
-
-// $curl({
-//   url,
-//   method = "post",
-//   headers = {},
-//   query = {},
-//   data = {},
-//   responseType = "json",
-//   timeout = 60000,
-//   errorMessage = "Network Error",
-// })
 </script>
 
 <style scoped lang="less">

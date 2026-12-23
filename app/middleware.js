@@ -6,7 +6,7 @@ const path = require("path");
  * Configures and registers all global middleware for the application.
  * Middleware order is important - they execute from first to last.
  * 
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {void}
  */
 module.exports = (app) => {
@@ -30,7 +30,7 @@ module.exports = (app) => {
   );
 
   // Step 3: Request body parsing
-  // Parses POST request bodies - must be early in middleware chain
+  // Fills ctx.request.body - must run before parameter validation, which reads it
   const bodyParser = require("koa-bodyparser");
   app.use(
     bodyParser({
@@ -40,7 +40,7 @@ module.exports = (app) => {
   );
 
   // Step 4: Error handling middleware
-  // Catches and handles all unhandled errors
+  // Only catches errors thrown by what is registered after it, so keep it above the API checks and the router
   app.use(app.middlewares.errorHandler);
 
   // Step 5: API signature verification
@@ -48,6 +48,6 @@ module.exports = (app) => {
   app.use(app.middlewares.apiSignVerify);
 
   // Step 6: API parameter validation
-  // Validates request parameters against JSON schemas
+  // Validates request parameters against the JSON schemas in app/router-schema
   app.use(app.middlewares.apiParamsVerify);
 };

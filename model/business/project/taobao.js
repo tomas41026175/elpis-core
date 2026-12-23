@@ -18,6 +18,7 @@ module.exports = {
                 key: 'coupon',
                 name: '優惠卷',
                 menuType: 'module',
+                moduleType: 'custom',
                 customConfig: {
                     path: '/todo'
                 },
@@ -26,6 +27,7 @@ module.exports = {
                 key: 'limited',
                 name: '限量購',
                 menuType: 'module',
+                moduleType: 'custom',
                 customConfig: {
                     path: '/todo'
                 }
@@ -34,6 +36,7 @@ module.exports = {
                 key: 'festival',
                 name: '節日活動',
                 menuType: 'module',
+                moduleType: 'custom',
                 customConfig: {
                     path: '/todo'
                 },

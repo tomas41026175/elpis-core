@@ -1,35 +1,33 @@
 /**
  * Error Handler Middleware
  * 
- * Global error handling middleware that catches and processes all unhandled
- * errors in the application. Provides standardized error responses and logging.
+ * Catches and logs every error thrown by the middleware and routes after it.
+ *
+ * - Message contains "template not found": 302 redirect to `app.options.homePage` (default "/")
+ * - Anything else: HTTP 200 with `{ success: false, message, code: 50000 }`
  * 
- * @param {import('koa').Application} app - Koa application instance
- * @returns {Function} Koa middleware function
+ * @param {import('koa')} app - Koa application instance
+ * @returns {import('koa').Middleware} Koa middleware function
  */
 module.exports = (app) => {
   return async (ctx, next) => {
     try {
-      // Execute next middleware in the chain
       await next();
     } catch (error) {
-      // Extract error details
       const { status, message, detail } = error;
 
-      // Log error information for debugging
       app.logger.info(`[-- exception --]`, error.message || error);
       app.logger.error(`[-- exception --]`, error.message || error);
       app.logger.error(`[-- exception --]`, status, message, detail);
 
-      // Handle specific error types
+      // Unknown page: the template file does not exist
       if (message && message.indexOf("template not found") > -1) {
-        // Redirect to home page for template not found errors
         ctx.status = 302;
         ctx.redirect(`${app?.options?.homePage ?? "/"}`);
         return;
       }
 
-      // Return standardized error response
+      // Same shape as BaseController.fail
       const resBody = {
         success: false,
         message: message || "net exception, please try again later",

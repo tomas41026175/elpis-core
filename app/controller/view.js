@@ -4,17 +4,14 @@
  * Handles page rendering and view-related requests.
  * Inherits from BaseController for common functionality.
  *
- * @param {import('koa').Application} app - Koa application instance
- * @returns {typeof ViewController} ViewController class (instantiated by the controller loader)
+ * @param {import('koa')} app - Koa application instance
+ * @returns ViewController class (instantiated by the controller loader)
  */
 module.exports = (app) => {
   const BaseController = require("./base")(app);
 
   /**
    * Controller for page routes. Mounted as `app.controller.view`.
-   *
-   * @class
-   * @extends BaseController
    */
   class ViewController extends BaseController {
     /**
@@ -30,9 +27,7 @@ module.exports = (app) => {
      * - `options`: `app.options` as a JSON string
      *
      * @route GET /view/:page
-     * @param {import('koa').Context} ctx - Koa context object
-     * @param {object} ctx.params - Route parameters
-     * @param {string} ctx.params.page - Page name, e.g. "page1"
+     * @param {import('koa').Context} ctx - Koa context object; `ctx.params.page` is the page name, e.g. "page1"
      * @returns {Promise<void>} Writes the rendered HTML to `ctx.body`
      *
      * @example
@@ -40,7 +35,6 @@ module.exports = (app) => {
      * // Renders: app/view/output/entry.page1.tpl
      */
     async renderPage(ctx) {
-      // Render template with dynamic data
       await ctx.render(`output/entry.${ctx.params.page}`, {
         name: app.options?.name || "Elpis",
         env: app.$env.get(),

@@ -19,6 +19,23 @@ module.exports = (app) => {
    */
   return class ProjectController extends BaseController {
     /** 
+     * get projects of that owns proj_key,
+    */
+    async get(ctx) {
+      const { proj_key: projKey } = ctx.request.query
+
+      const { project: projectService } = app.service
+      const projeConfig = await projectService.get({ projKey })
+
+      if (!projeConfig) {
+        this.fail(ctx, 'get project failed', 50000)
+        return;
+      }
+
+      this.success(ctx, projeConfig)
+    }
+
+    /** 
      * get all projects of the model that owns proj_key,
      * or every project when proj_key is not given
     */

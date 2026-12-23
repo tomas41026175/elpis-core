@@ -1,7 +1,4 @@
-/**
- * Webpack Build Script
- * Executes webpack bundling process with custom configuration
- */
+// Production build (pnpm build:prod): bundles go to app/public/dist/prod, .tpl files to app/view/output
 
 const webpack = require("webpack");
 const webpackBaseConfig = require("./config/webpack.prod");
@@ -15,14 +12,14 @@ webpack(webpackBaseConfig, (err, stats) => {
     return;
   }
 
-  // Display build statistics with custom formatting
+  // short summary: assets, warnings and errors only
   process.stdout.write(
     stats.toString({
-      colors: true, // Enable console colors for better readability
-      modules: false, // Don't display build modules information (reduces output verbosity)
-      children: false, // Don't display build children information (reduces output verbosity)
-      chunks: false, // Don't display build chunks information (reduces output verbosity)
-      chunkModules: false, // Don't display build chunk modules information (reduces output verbosity)
+      colors: true, // colored output
+      modules: false, // hide the module list
+      children: false, // hide child compilations
+      chunks: false, // hide the chunk list
+      chunkModules: false, // hide the modules inside each chunk
     })
   );
 

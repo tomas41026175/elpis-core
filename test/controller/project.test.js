@@ -63,7 +63,7 @@ describe('test project relate api', function () {
     const resData = res.body.data
     assert(resData.length === projectList.length)
     for (let i = 0; i < resData.length; ++i) {
-      //modelKey, key, name, desc, homePage
+      // desc and homePage may be empty strings, but must be present
       const item = resData[i]
       assert(item.modelKey)
       assert(item.key)

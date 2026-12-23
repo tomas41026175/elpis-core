@@ -15,7 +15,7 @@
           <slot name="setting-content"></slot>
           <img src="./asserts/avatar.jpg" alt="avatar img" class="avatar">
           <el-dropdown>
-            <!-- setting dropdown list -->
+            <!-- user name, opens the dropdown -->
             <span class="user-name">
               {{ userName }}<i class="el-icon-arrow-down el-icon-right"></i>
             </span>
@@ -36,9 +36,11 @@
 <script setup>
 
 defineProps({
+  /** Text next to the logo */
   title: String
 })
 
+// placeholder until there is a login
 const userName = 'user'
 </script>
 

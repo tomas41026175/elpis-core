@@ -4,12 +4,15 @@ const ajv = new Ajv();
 /**
  * API Parameters Validation Middleware
  * 
- * This middleware validates HTTP request parameters (body, query, headers, params) 
- * against predefined JSON schemas for API routes. It ensures data integrity and 
- * prevents invalid requests from reaching the business logic layer.
+ * Validates the headers, query, path params and body of API requests against the
+ * JSON schemas in `app.routerSchema`, looked up by route path and HTTP method.
+ * Only paths containing `/api/` are checked; a route without a schema is let through.
+ *
+ * Stops at the first part that fails and responds HTTP 200 with
+ * `{ success: false, message: "request validate failed: ...", code: 400, errors }`.
  * 
- * @param {import('koa').Application} app - Koa application instance containing router schemas
- * @returns {Function} Koa middleware function
+ * @param {import('koa')} app - Koa application instance containing router schemas
+ * @returns {import('koa').Middleware} Koa middleware function
  * 
  * @example
  * // Usage in app/middleware.js
@@ -22,8 +25,7 @@ const ajv = new Ajv();
  *     get: {
  *       query: {
  *         type: 'object',
- *         properties: { project_key: { type: 'string' } },
- *         required: ['project_key']
+ *         properties: { proj_key: { type: 'string' } }
  *       }
  *     }
  *   }

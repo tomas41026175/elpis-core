@@ -5,10 +5,13 @@ const { sep } = path;
 /**
  * Router Schema Loader
  * 
- * Loads JSON schema definitions from the app/router-schema directory
- * for API parameter validation. Works in conjunction with api-params-verify middleware.
+ * Loads every file under app/router-schema and merges them into `app.routerSchema`,
+ * which the api-params-verify middleware uses to validate requests.
+ * Each key must equal the route path as registered, otherwise it is never used.
+ *
+ * A file that throws while loading is logged and skipped, so its routes are not validated.
  * 
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {void}
  * 
  * @example
@@ -17,7 +20,7 @@ const { sep } = path;
  * //   ├── project.js
  * //   └── user.js
  * // 
- * // Each schema file should export:
+ * // Each schema file must export:
  * // module.exports = {
  * //   '/api/project/list': {
  * //     get: {

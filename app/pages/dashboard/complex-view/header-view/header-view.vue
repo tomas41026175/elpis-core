@@ -28,13 +28,16 @@
       </el-dropdown>
     </template>
     <!-- render by projectStore.projectList -->
-    <template #main-content></template>
+    <template #main-content>
+
+    </template>
   </HeaderContainer>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { ArrowDown } from '@element-plus/icons-vue'
+import { useRoute } from 'vue-router'
 
 import HeaderContainer from '$widgets/header-container/header-container.vue'
 import SubMenu from './sub-menu/sub-menu.vue'
@@ -42,6 +45,7 @@ import SubMenu from './sub-menu/sub-menu.vue'
 import { useMenuStore } from '$store/menu.js'
 import { useProjectStore } from '$store/project.js'
 
+const route = useRoute()
 const menuStore = useMenuStore()
 const projectStore = useProjectStore()
 
@@ -50,6 +54,17 @@ defineProps({
 })
 
 const activeKey = ref('')
+
+const setActiveKey = () => {
+  const menuItem = menuStore.findMenuItem({
+    key: 'key',
+    value: route.query.key
+  });
+  activeKey.value = menuItem?.key
+}
+
+// the menu arrives after the page starts, so follow both the URL and the menu list
+watch([() => route.query.key, () => menuStore.menuList], setActiveKey, { immediate: true })
 
 const onMenuSelect = () => { }
 
@@ -61,7 +76,6 @@ const handleProjectCommand = (projKey) => {
 </script>
 
 <style scoped lang="less">
-
 .project-list {
   margin-right: 5px;
 }

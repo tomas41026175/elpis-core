@@ -69,12 +69,12 @@ onMounted(() => {
 
 /**
  * Click handler of a project card's enter button.
- * Opens the dashboard of that project.
+ * Opens the dashboard of that project in a new tab.
  *
  * @param {object} projItem - The clicked project, e.g. `{ key, name, desc, homePage }`
  */
 const onEnter = (projItem) => {
-  window.location.href = `/view/dashboard?proj_key=${projItem.key}`
+  window.open(`/view/dashboard?proj_key=${projItem.key}#${projItem.homePage}`)
 }
 
 </script>

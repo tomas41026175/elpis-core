@@ -26,7 +26,7 @@ pnpm install
 pnpm dev          # nodemon, _ENV=local
 ```
 
-Then open <http://localhost:8080/view/page1>.
+Then open <http://localhost:8080/view/project-list>.
 
 | Command | Description |
 | --- | --- |

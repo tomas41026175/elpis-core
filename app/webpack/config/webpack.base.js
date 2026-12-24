@@ -8,7 +8,7 @@ const Components = require("unplugin-vue-components/webpack");
 const { ElementPlusResolver } = require("unplugin-vue-components/resolvers");
 
 // Every app/pages/<page>/entry.<name>.js becomes one webpack entry and one .tpl file
-/** @type {Record<string, string>} Entry name => absolute file path, e.g. "entry.page1" */
+/** @type {Record<string, string>} Entry name => absolute file path, e.g. "entry.project-list" */
 const pageEntries = {};
 /** @type {HtmlWebpackPlugin[]} One plugin per entry, each emits a .tpl */
 const htmlWebpackPluginList = [];

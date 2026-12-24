@@ -26,7 +26,7 @@ pnpm install
 pnpm dev          # nodemon，_ENV=local
 ```
 
-啟動後開啟 <http://localhost:8080/view/page1>。
+啟動後開啟 <http://localhost:8080/view/project-list>。
 
 | 指令 | 說明 |
 | --- | --- |

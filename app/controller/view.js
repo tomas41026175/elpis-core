@@ -27,12 +27,12 @@ module.exports = (app) => {
      * - `options`: `app.options` as a JSON string
      *
      * @route GET /view/:page
-     * @param {import('koa').Context} ctx - Koa context object; `ctx.params.page` is the page name, e.g. "page1"
+     * @param {import('koa').Context} ctx - Koa context object; `ctx.params.page` is the page name, e.g. "project-list"
      * @returns {Promise<void>} Writes the rendered HTML to `ctx.body`
      *
      * @example
-     * // GET /view/page1
-     * // Renders: app/view/output/entry.page1.tpl
+     * // GET /view/project-list
+     * // Renders: app/view/output/entry.project-list.tpl
      */
     async renderPage(ctx) {
       await ctx.render(`output/entry.${ctx.params.page}`, {

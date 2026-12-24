@@ -1,5 +1,5 @@
 <template>
-  <headerContainer title='project list'>
+  <HeaderContainer title='project list'>
     <template #main-content>
       <div v-loading="loading">
         <div v-for="item in modelList" :key="item.model?.key">
@@ -31,12 +31,12 @@
         </div>
       </div>
     </template>
-  </headerContainer>
+  </HeaderContainer>
 </template>
 <script setup>
 import { onMounted, ref } from 'vue'
 import $curl from '$common/curl.js'
-import headerContainer from '$widgets/header-container/header-container.vue'
+import HeaderContainer from '$widgets/header-container/header-container.vue'
 
 const loading = ref(false)
 
@@ -69,12 +69,12 @@ onMounted(() => {
 
 /**
  * Click handler of a project card's enter button.
- * Not implemented yet: only logs, it does not open the project.
+ * Opens the dashboard of that project.
  *
  * @param {object} projItem - The clicked project, e.g. `{ key, name, desc, homePage }`
  */
 const onEnter = (projItem) => {
-  console.log('redirect to home page')
+  window.location.href = `/view/dashboard?proj_key=${projItem.key}`
 }
 
 </script>

@@ -19,7 +19,7 @@ module.exports = (app) => {
      *
      * Renders `app/view/output/entry.<page>.tpl` with the data below.
      * An unknown page throws "template not found", which error-handler
-     * turns into a 302 redirect to `app.options.homePage`.
+     * turns into a 302 redirect to `app.options.homePage`, or a 404 when it is not set.
      *
      * Template data:
      * - `name`: `app.options.name` (default "Elpis")

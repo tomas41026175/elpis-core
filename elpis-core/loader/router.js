@@ -11,8 +11,8 @@ const KoaRouter = require("koa-router");
  *
  * A file that throws while loading is logged and skipped, so its routes do not exist.
  *
- * Unmatched GET requests are redirected (302) to `app.options.homePage`;
- * if homePage itself is unmatched, it answers 404 instead of looping.
+ * Unmatched GET requests are redirected (302) to `app.options.homePage`.
+ * Without homePage, or if homePage itself is unmatched, they answer 404.
  * 
  * @param {import('koa')} app - Koa application instance
  * @returns {void}
@@ -52,9 +52,9 @@ module.exports = (app) => {
 
   // Step 4: Add catch-all route for unmatched requests
   router.get("*", (ctx, next) => {
-    const homePage = app?.options?.homePage ?? "/";
+    const homePage = app.options?.homePage;
     // homePage itself unmatched: redirecting again would loop forever
-    if (ctx.path === homePage.split("?")[0]) {
+    if (!homePage || ctx.path === homePage.split("?")[0]) {
       ctx.status = 404;
       return;
     }

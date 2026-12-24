@@ -3,7 +3,7 @@
  * 
  * Catches and logs every error thrown by the middleware and routes after it.
  *
- * - Message contains "template not found": 302 redirect to `app.options.homePage` (default "/")
+ * - Message contains "template not found": 302 redirect to `app.options.homePage`, or 404 when it is not set
  * - Anything else: HTTP 200 with `{ success: false, message, code: 50000 }`
  * 
  * @param {import('koa')} app - Koa application instance
@@ -22,8 +22,13 @@ module.exports = (app) => {
 
       // Unknown page: the template file does not exist
       if (message && message.indexOf("template not found") > -1) {
+        const homePage = app.options?.homePage;
+        if (!homePage) {
+          ctx.status = 404;
+          return;
+        }
         ctx.status = 302;
-        ctx.redirect(`${app?.options?.homePage ?? "/"}`);
+        ctx.redirect(homePage);
         return;
       }
 

@@ -26,7 +26,7 @@ pnpm install
 pnpm dev          # nodemon，_ENV=local
 ```
 
-啟動後開啟 <http://localhost:8080/view/page1>。
+啟動後開啟 <http://localhost:8080/view/project-list>。
 
 | 指令 | 說明 |
 | --- | --- |
@@ -42,7 +42,7 @@ pnpm dev          # nodemon，_ENV=local
 ## 目錄結構
 
 ```
-├── index.js              # 進入點：elpisCore.start({ name, homePage })
+├── index.js              # 進入點：elpisCore.start({ name })
 ├── config/               # 設定檔，依 _ENV 覆蓋 default
 │   ├── config.default.js
 │   ├── config.local.js
@@ -105,7 +105,7 @@ config → middleware → router-schema → controller → service → extend
 1. koa-static：`app/public` 底下的靜態檔案
 2. koa-nunjucks-2：提供 `ctx.render`，模板副檔名 `.tpl`
 3. koa-bodyparser
-4. errorHandler：統一錯誤回應；找不到模板時導回首頁
+4. errorHandler：統一錯誤回應；找不到模板時導向 `homePage`，沒設定則回 404
 5. apiSignVerify：`/api/` 路徑的簽章驗證
 6. apiParamsVerify：依 router-schema 用 ajv 驗證參數
 

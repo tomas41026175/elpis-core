@@ -26,7 +26,7 @@ pnpm install
 pnpm dev          # nodemon, _ENV=local
 ```
 
-Then open <http://localhost:8080/view/page1>.
+Then open <http://localhost:8080/view/project-list>.
 
 | Command | Description |
 | --- | --- |
@@ -42,7 +42,7 @@ The port defaults to 8080 and can be overridden with the `PORT` environment vari
 ## Project structure
 
 ```
-├── index.js              # Entry: elpisCore.start({ name, homePage })
+├── index.js              # Entry: elpisCore.start({ name })
 ├── config/               # Config files; default is overridden per _ENV
 │   ├── config.default.js
 │   ├── config.local.js
@@ -105,7 +105,7 @@ If a module throws while loading, the server fails to start instead of skipping 
 1. koa-static: static files under `app/public`
 2. koa-nunjucks-2: provides `ctx.render`, template extension `.tpl`
 3. koa-bodyparser
-4. errorHandler: unified error responses; redirects to the home page when a template is missing
+4. errorHandler: unified error responses; when a template is missing, redirects to `homePage`, or answers 404 if it is not set
 5. apiSignVerify: signature check for `/api/` paths
 6. apiParamsVerify: validates parameters against router-schema with ajv
 

@@ -28,7 +28,7 @@ module.exports = {
    * 
    * @param {Object} [options={}] - Application configuration options, mounted as `app.options`
    * @param {string} [options.name] - Application name, passed to page templates (default: "Elpis")
-   * @param {string} [options.homePage="/"] - Redirect target for unmatched routes and missing templates
+   * @param {string} [options.homePage] - Redirect target for unmatched routes and missing templates; without it they answer 404
    * @param {number} [options.port] - Server port (fallback: `process.env.PORT`, then 8080)
    * @param {string} [options.host] - Server host (fallback: `process.env.IP`, then "0.0.0.0")
    * @returns {import('koa')} The Koa app, e.g. for supertest

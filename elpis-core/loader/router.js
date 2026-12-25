@@ -5,7 +5,7 @@ const KoaRouter = require("koa-router");
 
 /**
  * Router Loader
- * 
+ *
  * Loads every file under app/router, registers its routes and mounts the router
  * on `app.router`. Paths are case sensitive.
  *
@@ -13,16 +13,16 @@ const KoaRouter = require("koa-router");
  *
  * Unmatched GET requests are redirected (302) to `app.options.homePage`.
  * Without homePage, or if homePage itself is unmatched, they answer 404.
- * 
+ *
  * @param {import('koa')} app - Koa application instance
  * @returns {void}
- * 
+ *
  * @example
  * // Router file structure:
  * // app/router/
  * //   ├── project.js
  * //   └── view.js
- * // 
+ * //
  * // Each router file must export:
  * // module.exports = (app, router) => {
  * //   const { project } = app.controller;
@@ -46,7 +46,10 @@ module.exports = (app) => {
     try {
       require(path.resolve(file))(app, router);
     } catch (error) {
-      console.error(`-- [exception] failed to load router: ${file} --`, error.message);
+      console.error(
+        `-- [exception] failed to load router: ${file} --`,
+        error.message,
+      );
     }
   });
 

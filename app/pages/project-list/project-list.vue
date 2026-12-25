@@ -1,5 +1,5 @@
 <template>
-  <HeaderContainer title='project list'>
+  <HeaderContainer title="project list">
     <template #main-content>
       <div v-loading="loading">
         <div v-for="item in modelList" :key="item.model?.key">
@@ -12,18 +12,24 @@
           </div>
           <!-- one card per project of this model -->
           <el-row class="project-list">
-            <el-card v-for="projItem in item.project" :key="projItem.key" class="project-card">
+            <el-card
+              v-for="projItem in item.project"
+              :key="projItem.key"
+              class="project-card"
+            >
               <template #header>
                 <div class="title">
                   <span>{{ projItem.name }}</span>
                 </div>
               </template>
               <div class="content">
-                {{ projItem.desc ?? '--------' }}
+                {{ projItem.desc ?? "--------" }}
               </div>
               <template #footer>
                 <el-row justify="end">
-                  <el-button link type="primary" @click="onEnter(projItem)">enter</el-button>
+                  <el-button link type="primary" @click="onEnter(projItem)"
+                    >enter</el-button
+                  >
                 </el-row>
               </template>
             </el-card>
@@ -34,13 +40,13 @@
   </HeaderContainer>
 </template>
 <script setup>
-import { onMounted, ref } from 'vue'
-import $curl from '$common/curl.js'
-import HeaderContainer from '$widgets/header-container/header-container.vue'
+import { onMounted, ref } from "vue";
+import $curl from "$common/curl.js";
+import HeaderContainer from "$widgets/header-container/header-container.vue";
 
-const loading = ref(false)
+const loading = ref(false);
 
-const modelList = ref([])
+const modelList = ref([]);
 
 /**
  * Load every model with its projects into `modelList`.
@@ -50,22 +56,22 @@ const modelList = ref([])
  * @returns {Promise<void>}
  */
 const getModelList = async () => {
-  loading.value = true
+  loading.value = true;
   const res = await $curl({
-    method: 'get',
-    url: '/api/project/model_list',
-    errorMessage: 'get model list fail'
-  })
+    method: "get",
+    url: "/api/project/model_list",
+    errorMessage: "get model list fail",
+  });
   loading.value = false;
 
-  if (!res || !res.success || !res.data) return
+  if (!res || !res.success || !res.data) return;
 
-  modelList.value = res.data
-}
+  modelList.value = res.data;
+};
 
 onMounted(() => {
   getModelList();
-})
+});
 
 /**
  * Click handler of a project card's enter button.
@@ -74,9 +80,8 @@ onMounted(() => {
  * @param {object} projItem - The clicked project, e.g. `{ key, name, desc, homePage }`
  */
 const onEnter = (projItem) => {
-  window.open(`/view/dashboard#${projItem.homePage}`)
-}
-
+  window.open(`/view/dashboard#${projItem.homePage}`);
+};
 </script>
 <style lang="less" scoped>
 .model-panel {

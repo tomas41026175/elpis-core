@@ -20,7 +20,7 @@ webpack(webpackBaseConfig, (err, stats) => {
       children: false, // hide child compilations
       chunks: false, // hide the chunk list
       chunkModules: false, // hide the modules inside each chunk
-    })
+    }),
   );
 
   // compile errors land in stats, not err: fail the process so CI notices

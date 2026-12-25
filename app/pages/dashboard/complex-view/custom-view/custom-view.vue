@@ -1,5 +1,5 @@
 <template>
-  <div>custom view</div>
+  <h1>custom view</h1>
 </template>
 
 <script setup></script>

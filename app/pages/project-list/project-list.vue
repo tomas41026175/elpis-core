@@ -74,7 +74,7 @@ onMounted(() => {
  * @param {object} projItem - The clicked project, e.g. `{ key, name, desc, homePage }`
  */
 const onEnter = (projItem) => {
-  window.open(`/view/dashboard?proj_key=${projItem.key}#${projItem.homePage}`)
+  window.open(`/view/dashboard#${projItem.homePage}`)
 }
 
 </script>

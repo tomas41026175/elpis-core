@@ -1,7 +1,7 @@
 module.exports = {
     name: 'taobao',
     desc: 'taobao system',
-    homePage: '',
+    homePage: '/iframe?proj_key=taobao&key=order',
     menu: [{
         key: 'order',
         moduleType: 'iframe',

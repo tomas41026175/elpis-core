@@ -39,9 +39,23 @@ export const useMenuStore = defineStore("menu", () => {
     }
   };
 
+  /**
+   * find fist menu item
+   * @param mList menuList
+   */
+  const findFirstMenuItem = (mList = menuList.value) => {
+    if (!mList || !mList[0]) return;
+    let firstMenuItem = mList[0];
+    if (firstMenuItem.subMenu) {
+      firstMenuItem = findFirstMenuItem(firstMenuItem.subMenu);
+    }
+    return firstMenuItem;
+  };
+
   return {
     menuList,
     setMenuList,
     findMenuItem,
+    findFirstMenuItem,
   };
 });

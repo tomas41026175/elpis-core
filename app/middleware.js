@@ -2,10 +2,10 @@ const path = require("path");
 
 /**
  * Global Middleware Configuration
- * 
+ *
  * Configures and registers all global middleware for the application.
  * Middleware order is important - they execute from first to last.
- * 
+ *
  * @param {import('koa')} app - Koa application instance
  * @returns {void}
  */
@@ -26,7 +26,7 @@ module.exports = (app) => {
         noCache: true,
         trimBlocks: true,
       },
-    })
+    }),
   );
 
   // Step 3: Request body parsing
@@ -36,7 +36,7 @@ module.exports = (app) => {
     bodyParser({
       formLimit: "1000mb",
       enableTypes: ["json", "form", "text"],
-    })
+    }),
   );
 
   // Step 4: Error handling middleware

@@ -30,10 +30,9 @@ module.exports = (app) => {
   // shared by every env
   let defaultConfig = {};
   try {
-    defaultConfig = require(path.resolve(
-      configPath,
-      `.${sep}config.default.js`
-    ));
+    defaultConfig = require(
+      path.resolve(configPath, `.${sep}config.default.js`),
+    );
   } catch (error) {
     console.error(`-- [exception] there is no default config file --`);
   }
@@ -46,10 +45,7 @@ module.exports = (app) => {
     } else if (app.$env.isBeta()) {
       envConfig = require(path.resolve(configPath, `.${sep}config.beta.js`));
     } else if (app.$env.isProduction()) {
-      envConfig = require(path.resolve(
-        configPath,
-        `.${sep}config.prod.js`
-      ));
+      envConfig = require(path.resolve(configPath, `.${sep}config.prod.js`));
     }
   } catch (error) {
     console.error(`-- [exception] there is no env config file --`);

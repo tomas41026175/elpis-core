@@ -1,11 +1,11 @@
 /**
  * Error Handler Middleware
- * 
+ *
  * Catches and logs every error thrown by the middleware and routes after it.
  *
  * - Message contains "template not found": 302 redirect to `app.options.homePage`, or 404 when it is not set
  * - Anything else: HTTP 200 with `{ success: false, message, code: 50000 }`
- * 
+ *
  * @param {import('koa')} app - Koa application instance
  * @returns {import('koa').Middleware} Koa middleware function
  */

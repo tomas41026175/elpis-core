@@ -2,11 +2,11 @@
 
 /**
  * Project Controller
- * 
+ *
  * Handles `/api/project` requests: reads the query, calls the project service
  * and shapes the response.
  * Inherits from BaseController for common functionality.
- * 
+ *
  * @param {import('koa')} app - Koa application instance
  * @returns ProjectController class (instantiated by the controller loader)
  */
@@ -27,18 +27,18 @@ module.exports = (app) => {
      * @returns {Promise<void>} Writes the project config to `ctx.body.data`
      */
     async get(ctx) {
-      const { proj_key: projKey } = ctx.request.query
+      const { proj_key: projKey } = ctx.request.query;
 
       /** @type {{ project: ProjectService }} */
-      const { project: projectService } = app.service
-      const projectConfig = await projectService.get({ projKey })
+      const { project: projectService } = app.service;
+      const projectConfig = await projectService.get({ projKey });
 
       if (!projectConfig) {
-        this.fail(ctx, 'get project failed', 50000)
+        this.fail(ctx, "get project failed", 50000);
         return;
       }
 
-      this.success(ctx, projectConfig)
+      this.success(ctx, projectConfig);
     }
 
     /**
@@ -50,19 +50,19 @@ module.exports = (app) => {
      * @returns {Promise<void>} Writes `[{ modelKey, key, name, desc, homePage }]` to `ctx.body.data`
      */
     async getList(ctx) {
-      const { proj_key: projKey } = ctx.request.query
+      const { proj_key: projKey } = ctx.request.query;
 
       /** @type {{ project: ProjectService }} */
-      const { project: projectService } = app.service
-      const projectList = await projectService.getList({ projKey })
+      const { project: projectService } = app.service;
+      const projectList = await projectService.getList({ projKey });
 
       // keep only the fields a list needs, the menu is left out
-      const dtoProjectList = projectList.map(item => {
-        const { modelKey, key, name, desc, homePage } = item
-        return ({ modelKey, key, name, desc, homePage })
-      })
+      const dtoProjectList = projectList.map((item) => {
+        const { modelKey, key, name, desc, homePage } = item;
+        return { modelKey, key, name, desc, homePage };
+      });
 
-      this.success(ctx, dtoProjectList)
+      this.success(ctx, dtoProjectList);
     }
 
     /**
@@ -74,31 +74,31 @@ module.exports = (app) => {
      */
     async getModelList(ctx) {
       /** @type {{ project: ProjectService }} */
-      const { project: projectService } = app.service
+      const { project: projectService } = app.service;
       const modelList = await projectService.getModelList();
       // keep only the fields a list needs, the menu is left out
       const dtoModelList = modelList.reduce((preList, item) => {
-        const { model, project } = item
+        const { model, project } = item;
 
-        const { key, name, desc } = model
-        const dtoModel = { key, name, desc }
+        const { key, name, desc } = model;
+        const dtoModel = { key, name, desc };
 
         // same keys as the model's projects, with fewer fields each
         const dtoProject = Object.keys(project).reduce((preObj, projKey) => {
-          const { key, name, desc, homePage } = project[projKey]
-          preObj[projKey] = { key, name, desc, homePage }
-          return preObj
-        }, {})
+          const { key, name, desc, homePage } = project[projKey];
+          preObj[projKey] = { key, name, desc, homePage };
+          return preObj;
+        }, {});
 
         preList.push({
           model: dtoModel,
-          project: dtoProject
-        })
+          project: dtoProject,
+        });
 
-        return preList
-      }, [])
+        return preList;
+      }, []);
 
-      this.success(ctx, dtoModelList)
+      this.success(ctx, dtoModelList);
     }
-  }
+  };
 };

@@ -10,10 +10,10 @@
         <!-- slot: menu section -->
         <slot name="menu-content"></slot>
         <!-- top right: settings -->
-        <el-row type="flex" align="middle" justify='end' class="setting-panel">
+        <el-row type="flex" align="middle" justify="end" class="setting-panel">
           <!-- slot: setting section -->
           <slot name="setting-content"></slot>
-          <img src="./asserts/avatar.jpg" alt="avatar img" class="avatar">
+          <img src="./asserts/avatar.jpg" alt="avatar img" class="avatar" />
           <el-dropdown>
             <!-- user name, opens the dropdown -->
             <span class="user-name">
@@ -34,14 +34,13 @@
 </template>
 
 <script setup>
-
 defineProps({
   /** Text next to the logo */
-  title: String
-})
+  title: String,
+});
 
 // placeholder until there is a login
-const userName = 'user'
+const userName = "user";
 </script>
 
 <style lang="less" scoped>
@@ -96,8 +95,6 @@ const userName = 'user'
         }
       }
     }
-
-
   }
 
   .main-container {
@@ -106,6 +103,6 @@ const userName = 'user'
 }
 
 :deep(.el-header) {
-  padding: 0
+  padding: 0;
 }
 </style>

@@ -1,46 +1,46 @@
 /**
  * Project Router Schema
- * 
+ *
  * JSON Schema definitions for project-related API endpoints.
  * Used by api-params-verify middleware for request validation.
  *
  * Each key must equal the route path as registered in app/router/project.js,
  * otherwise the request is not validated. Query values are always strings
  * (an array of strings when a key is repeated).
- * 
+ *
  * @module project-schema
  */
 module.exports = {
-  '/api/project': {
+  "/api/project": {
     get: {
       query: {
-        type: 'object',
+        type: "object",
         properties: {
           proj_key: {
-            type: 'string'
+            type: "string",
           },
         },
-        required: ['proj_key']
-      }
-    }
+        required: ["proj_key"],
+      },
+    },
   },
-  '/api/project/list': {
+  "/api/project/list": {
     get: {
       query: {
-        type: 'object',
+        type: "object",
         properties: {
           proj_key: {
-            type: 'string'
-          }
-        }
-      }
-    }
+            type: "string",
+          },
+        },
+      },
+    },
   },
 
-  '/api/project/model_list': {
+  "/api/project/model_list": {
     get: {},
     post: {},
     put: {},
-    delete: {}
-  }
+    delete: {},
+  },
 };

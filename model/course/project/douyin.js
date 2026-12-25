@@ -1,7 +1,7 @@
 module.exports = {
     name: 'douyin course',
     desc: 'douyin course manage system',
-    homePage: '',
+    homePage: '/todo?proj_key=douyin&key=video',
     menu: [{
         key: 'traffic',
         name: '流量管理',

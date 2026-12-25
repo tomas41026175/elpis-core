@@ -12,6 +12,7 @@ routes.push({
   path: '/schema',
   component: (() => import('./complex-view/schema-view/schema-view.vue'))
 })
+//custom route
 routes.push({
   path: '/todo',
   component: (() => import('./todo/todo.vue'))

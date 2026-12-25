@@ -1,5 +1,5 @@
 <template>
-  <div>iframe view</div>
+  <h1>iframe view</h1>
 </template>
 
 <script setup></script>

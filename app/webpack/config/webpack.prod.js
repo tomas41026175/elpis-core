@@ -14,9 +14,9 @@ const webpackConfig = merge.smartStrategy({ "module.rules.use": "replace" })(
   baseConfig,
   {
     mode: "production",
-    // emit .map files without the sourceMappingURL comment: browsers don't load them,
-    // an error tracker can map stack traces later (the files are still under app/public, so not secret)
-    devtool: "hidden-source-map",
+    // no source maps: nothing reads them yet, and anything under app/public is publicly downloadable.
+    // with an error tracker: "hidden-source-map", upload the .map files, then keep them out of app/public
+    devtool: false,
     output: {
       // contenthash: a file is renamed only when its own content changes (chunkhash also changed on CSS-only edits)
       filename: "js/[name]_[contenthash:8].bundle.js",

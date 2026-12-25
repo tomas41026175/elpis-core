@@ -7,7 +7,7 @@ module.exports = {
     name: '商品管理(pdd)'
   },
   {
-    key: 'customer',
+    key: 'client',
     name: '客戶管理(pdd)'
   },
   {

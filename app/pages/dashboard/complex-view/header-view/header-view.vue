@@ -43,7 +43,7 @@
       </el-dropdown>
     </template>
     <!-- render by projectStore.projectList -->
-    <template #main-content> 
+    <template #main-content>
       <slot name="main-content"></slot>
     </template>
   </HeaderContainer>
@@ -99,7 +99,9 @@ const handleProjectCommand = (event) => {
     (item) => item.key === event,
   );
   if (!projectItem || !projectItem.homePage) return;
-  window.location.replace(`${origin}${window.location.pathname}#${projectItem.homePage}`);
+  window.location.replace(
+    `${origin}${window.location.pathname}#${projectItem.homePage}`,
+  );
   window.location.reload();
 };
 </script>

@@ -3,21 +3,21 @@ const ajv = new Ajv();
 
 /**
  * API Parameters Validation Middleware
- * 
+ *
  * Validates the headers, query, path params and body of API requests against the
  * JSON schemas in `app.routerSchema`, looked up by route path and HTTP method.
  * Only paths containing `/api/` are checked; a route without a schema is let through.
  *
  * Stops at the first part that fails and responds HTTP 200 with
  * `{ success: false, message: "request validate failed: ...", code: 400, errors }`.
- * 
+ *
  * @param {import('koa')} app - Koa application instance containing router schemas
  * @returns {import('koa').Middleware} Koa middleware function
- * 
+ *
  * @example
  * // Usage in app/middleware.js
  * app.use(app.middlewares.apiParamsVerify);
- * 
+ *
  * @example
  * // Schema configuration in app/router-schema/project.js
  * module.exports = {
@@ -43,7 +43,9 @@ module.exports = (app) => {
     const { path, method } = ctx;
     // Ask the router which route will handle this request (first match runs first).
     // ctx.params is not set yet, this middleware runs before the router
-    const route = app.router.match(path, method).pathAndMethod.find((layer) => layer.methods.length);
+    const route = app.router
+      .match(path, method)
+      .pathAndMethod.find((layer) => layer.methods.length);
     const params = route?.params(path, route.captures(path));
 
     // Step 3: Log request parameters for debugging purposes
@@ -72,12 +74,10 @@ module.exports = (app) => {
       { data: params, schema: schema.params, name: "params" },
       { data: body, schema: schema.body, name: "body" },
     ];
-    
+
     // Log validation pairs for debugging
     app.logger.info(
-      `[${method} ${path}] validationPairs: ${JSON.stringify(
-        validationPairs
-      )}`
+      `[${method} ${path}] validationPairs: ${JSON.stringify(validationPairs)}`,
     );
 
     // Step 8: Validate each parameter type against its schema

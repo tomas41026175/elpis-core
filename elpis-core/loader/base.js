@@ -14,30 +14,32 @@ const path = require("path");
  * @returns {object} Nested modules, e.g. { customModule: { customController } }
  */
 module.exports = (app, dir, transform = (mod) => mod) => {
-    const base = path.resolve(app.businessPath, dir);
-    // relative paths from glob always use "/", on every OS
-    const files = glob.sync("**/*.js", { cwd: base });
-    const target = {};
+  const base = path.resolve(app.businessPath, dir);
+  // relative paths from glob always use "/", on every OS
+  const files = glob.sync("**/*.js", { cwd: base });
+  const target = {};
 
+  files.forEach((file) => {
+    // "demo-module/custom-controller.js" => ["demoModule", "customController"]
+    const segments = file
+      .replace(/\.js$/, "")
+      .replace(/[-_][a-z]/gi, (s) => s.substring(1).toUpperCase())
+      .split("/");
 
-    files.forEach((file) => {
-        // "demo-module/custom-controller.js" => ["demoModule", "customController"]
-        const segments = file
-            .replace(/\.js$/, "")
-            .replace(/[-_][a-z]/gi, (s) => s.substring(1).toUpperCase())
-            .split("/");
+    // glob only returns files, so the last segment is always the file name
+    const moduleName = segments.at(-1); // "customController"
+    const folders = segments.slice(0, -1); // ["demoModule"]
 
-        // glob only returns files, so the last segment is always the file name
-        const moduleName = segments.at(-1); // "customController"
-        const folders = segments.slice(0, -1); // ["demoModule"]
+    // walk down from target through the folders, creating {} for missing levels
+    const parent = folders.reduce(
+      (node, folder) => (node[folder] ??= {}),
+      target,
+    );
 
-        // walk down from target through the folders, creating {} for missing levels
-        const parent = folders.reduce((node, folder) => (node[folder] ??= {}), target);
+    // every file exports (app) => any; transform decides what to mount (e.g. new Cls())
+    const mod = require(path.resolve(base, file))(app);
+    parent[moduleName] = transform(mod);
+  });
 
-        // every file exports (app) => any; transform decides what to mount (e.g. new Cls())
-        const mod = require(path.resolve(base, file))(app);
-        parent[moduleName] = transform(mod);
-    });
-
-    return target;
+  return target;
 };

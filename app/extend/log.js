@@ -36,7 +36,7 @@ module.exports = (app) => {
       categories: {
         default: {
           appenders: ["console", "dateFile"],
-          level: "trace"
+          level: "trace",
         },
       },
     });

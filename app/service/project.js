@@ -1,15 +1,15 @@
 /**
  * Project Service
- * 
+ *
  * Reads projects from the model files (see model/index.js), loaded once at startup.
  * Inherits from BaseService for common functionality.
- * 
+ *
  * @param {import('koa')} app - Koa application instance
  * @returns ProjectService class (instantiated by the service loader)
  */
 module.exports = (app) => {
   const BaseService = require("./base")(app);
-  const modelList = require('../../model/index.js')(app)
+  const modelList = require("../../model/index.js")(app);
 
   /**
    * Project data access. Mounted as `app.service.project`.
@@ -23,7 +23,9 @@ module.exports = (app) => {
      * @returns {Promise<object | undefined>} Project config, undefined when no project has this key
      */
     async get({ projKey }) {
-      return modelList.find(({ project }) => project[projKey])?.project[projKey]
+      return modelList.find(({ project }) => project[projKey])?.project[
+        projKey
+      ];
     }
 
     /**
@@ -36,15 +38,15 @@ module.exports = (app) => {
      */
     async getList({ projKey }) {
       return modelList.reduce((preList, modelItem) => {
-        const { project } = modelItem
+        const { project } = modelItem;
 
-        if (projKey && !project[projKey]) return preList
+        if (projKey && !project[projKey]) return preList;
 
         for (const pKey in project) {
-          preList.push(project[pKey])
+          preList.push(project[pKey]);
         }
-        return preList
-      }, [])
+        return preList;
+      }, []);
     }
 
     /**
@@ -53,9 +55,7 @@ module.exports = (app) => {
      * @returns {Promise<Array<{ model: object, project: Record<string, object> }>>} Projects are keyed by project key
      */
     async getModelList() {
-      return modelList
+      return modelList;
     }
-  }
-
-
+  };
 };

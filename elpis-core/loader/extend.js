@@ -37,7 +37,9 @@ module.exports = (app) => {
 
     // filter duplicate names; `in` also sees Koa prototype methods (listen, use...) that for...in misses
     if (name in app) {
-      console.error(`-- [exception] extend ${name} already exists in app, skipped --`);
+      console.error(
+        `-- [exception] extend ${name} already exists in app, skipped --`,
+      );
       return;
     }
     // register extend for app

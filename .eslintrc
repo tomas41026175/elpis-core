@@ -3,6 +3,7 @@
     "eslint:recommended",
     "plugin:vue/base",
     "plugin:vue/recommended",
+    "prettier"
   ],
   "plugins": ["vue"],
   "env": {

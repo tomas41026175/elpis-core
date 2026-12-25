@@ -2,11 +2,10 @@
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
   "editor.detectIndentation": false,
-  "cSpell.words": [
-    "chunkhash",
-    "elpis",
-    "Numjucks"
-  ],
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "prettier.requireConfig": true,
+  "cSpell.words": ["chunkhash", "elpis", "Numjucks"],
   "files.associations": {
     "*.tpl": "nunjucks"
   },

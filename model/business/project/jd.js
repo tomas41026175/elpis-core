@@ -23,7 +23,7 @@ module.exports = {
           menuType: "module",
           moduleType: "iframe",
           iframeConfig: {
-            path: "http://www.google.com",
+            path: "http://www.baidu.com",
           },
         },
       ],

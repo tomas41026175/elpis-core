@@ -1,10 +1,10 @@
 <template>
   <el-config-provider :locale="zhTW">
-    <HeaderView :projName="projName" @menu-select="onMenuSelect">
+    <header-view :proj-name="projName" @menu-select="onMenuSelect">
       <template #main-content>
         <router-view> </router-view>
       </template>
-    </HeaderView>
+    </header-view>
   </el-config-provider>
 </template>
 

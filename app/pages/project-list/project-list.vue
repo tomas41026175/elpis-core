@@ -1,5 +1,5 @@
 <template>
-  <HeaderContainer title="project list">
+  <header-container title="project list">
     <template #main-content>
       <div v-loading="loading">
         <div v-for="item in modelList" :key="item.model?.key">
@@ -37,7 +37,7 @@
         </div>
       </div>
     </template>
-  </HeaderContainer>
+  </header-container>
 </template>
 <script setup>
 import { onMounted, ref } from "vue";

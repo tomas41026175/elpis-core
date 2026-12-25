@@ -3,10 +3,10 @@
     <template #title>{{ menuItem.name }}</template>
     <!-- recursive, so sub menus can nest to any depth -->
     <div :key="item.key" v-for="item in menuItem.subMenu">
-      <SubMenu
+      <sub-menu
         v-if="item.subMenu && item.subMenu.length > 0"
-        :menuItem="item"
-      ></SubMenu>
+        :menu-item="item"
+      ></sub-menu>
       <el-menu-item v-else :index="item.key">{{ item.name }}</el-menu-item>
     </div>
   </el-sub-menu>

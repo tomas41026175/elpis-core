@@ -10,6 +10,11 @@ module.exports = {
     {
       key: "client",
       name: "客戶管理(pdd)",
+      moduleType: "schema",
+      schemaConfig: {
+        api: "/api/client",
+        schema: {},
+      },
     },
     {
       key: "data",
@@ -56,12 +61,13 @@ module.exports = {
                     },
                   },
                   {
-                    key: "seconed-stage-2",
-                    name: "sec-stage-2",
+                    key: "tag",
+                    name: "標籤",
                     menuType: "module",
-                    moduleType: "iframe",
-                    iframeConfig: {
-                      path: "http://www.baidu.com",
+                    moduleType: "schema",
+                    schemaConfig: {
+                      api: "/api/client",
+                      schema: {},
                     },
                   },
                 ],

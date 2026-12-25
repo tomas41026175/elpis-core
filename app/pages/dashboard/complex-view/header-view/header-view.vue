@@ -1,5 +1,5 @@
 <template>
-  <HeaderContainer :title="projName">
+  <header-container :title="projName">
     <template #menu-content>
       <el-menu
         :default-active="activeKey"
@@ -8,10 +8,10 @@
         @select="onMenuSelect"
       >
         <template :key="item.key" v-for="item in menuStore.menuList">
-          <SubMenu
+          <sub-menu
             v-if="item.subMenu && item.subMenu.length > 0"
-            :menuItem="item"
-          ></SubMenu>
+            :menu-item="item"
+          ></sub-menu>
           <el-menu-item v-else :index="item.key">{{ item.name }}</el-menu-item>
         </template>
       </el-menu>
@@ -25,7 +25,7 @@
             v-if="projectStore.projectList.length > 1"
             class="el-icon--right"
           >
-            <ArrowDown />
+            <arrow-down />
           </el-icon>
         </span>
         <template v-if="projectStore.projectList.length > 1" #dropdown>
@@ -46,7 +46,7 @@
     <template #main-content>
       <slot name="main-content"></slot>
     </template>
-  </HeaderContainer>
+  </header-container>
 </template>
 
 <script setup>

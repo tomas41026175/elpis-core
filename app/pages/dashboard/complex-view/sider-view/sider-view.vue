@@ -32,6 +32,32 @@ const route = useRoute();
 const router = useRouter();
 const menuStore = useMenuStore();
 
+const handleMenuSelect = (menuKey) => {
+  const menuItem = menuStore.findMenuItem({
+    key: "key",
+    value: menuKey,
+  });
+
+  const { moduleType, key, customConfig } = menuItem;
+
+  if (key === route.query.sider_key) return;
+
+  const pathMap = {
+    iframe: "/iframe",
+    schema: "/schema",
+    custom: customConfig?.path,
+  };
+
+  router.push({
+    path: `/sider${pathMap[moduleType]}`,
+    query: {
+      key: route.query.key,
+      sider_key: menuKey,
+      proj_key: route.query.proj_key,
+    },
+  });
+};
+
 const activeKey = ref("");
 const setActiveKey = () => {
   let siderMenuItem = menuStore.findMenuItem({
@@ -82,32 +108,6 @@ watch(
 );
 
 const onMenuSelect = (menuKey) => handleMenuSelect(menuKey);
-
-const handleMenuSelect = (menuKey) => {
-  const menuItem = menuStore.findMenuItem({
-    key: "key",
-    value: menuKey,
-  });
-
-  const { moduleType, key, customConfig } = menuItem;
-
-  if (key === route.query.sider_key) return;
-
-  const pathMap = {
-    iframe: "/iframe",
-    schema: "/schema",
-    custom: customConfig?.path,
-  };
-
-  router.push({
-    path: `/sider${pathMap[moduleType]}`,
-    query: {
-      key: route.query.key,
-      sider_key: menuKey,
-      proj_key: route.query.proj_key,
-    },
-  });
-};
 </script>
 
 <style lang="less" scoped></style>

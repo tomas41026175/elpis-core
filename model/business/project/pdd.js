@@ -33,7 +33,7 @@ module.exports = {
             menuType: "module",
             moduleType: "iframe",
             iframeConfig: {
-              path: "http://www.google.com",
+              path: "http://www.baidu.com",
             },
           },
           {
@@ -61,7 +61,7 @@ module.exports = {
                     menuType: "module",
                     moduleType: "iframe",
                     iframeConfig: {
-                      path: "http://www.google.com",
+                      path: "http://www.baidu.com",
                     },
                   },
                 ],
@@ -72,12 +72,21 @@ module.exports = {
                 menuType: "module",
                 moduleType: "iframe",
                 iframeConfig: {
-                  path: "http://www.google.com",
+                  path: "http://www.baidu.com",
                 },
               },
             ],
           },
         ],
+      },
+    },
+    {
+      key: "iframe-stage",
+      name: "資訊查詢（header）",
+      menuType: "module",
+      moduleType: "iframe",
+      iframeConfig: {
+        path: "http://www.baidu.com",
       },
     },
   ],

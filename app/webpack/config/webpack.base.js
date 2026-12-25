@@ -143,6 +143,7 @@ module.exports = {
         },
         common: {
           // shared business modules
+          test: /[\\/]app[\\/]pages[\\/](common|widgets)[\\/]/, // only our shared folders
           name: "common", // chunk name
           minChunks: 2, // shared once used by at least 2 chunks
           minSize: 1, // min chunk size in bytes to split

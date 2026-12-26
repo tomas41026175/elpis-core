@@ -1,9 +1,22 @@
-{
-  model: "dashboard";
-  name: "";
-  desc: "";
-  icon: "";
-  homePage: ""; // path of the project's home page
+/**
+ * @typedef {object} MenuItem
+ * @property {string} key - unique in the menu
+ * @property {string} name
+ * @property {"group" | "module"} menuType
+ * @property {MenuItem[]} [subMenu] - when menuType === "group"
+ * @property {"sider" | "iframe" | "schema" | "custom"} [moduleType]
+ * @property {{ menu: MenuItem[] }} [siderConfig]
+ * @property {{ path: string }} [iframeConfig]
+ * @property {{ path: string }} [customConfig]
+ * @property {{ api: string, schema: object, tableConfig?: object, searchConfig?: object }} [schemaConfig]
+ */
+
+export default {
+  model: "dashboard",
+  name: "",
+  desc: "",
+  icon: "",
+  homePage: "", // path of the project's home page
   // header menu
   menu: [
     {
@@ -47,13 +60,21 @@
               ...schema,
               type: "", // data type, e.g. string
               label: "", // display name
+              // string config in table
+              tableOption: {
+                ...elTableColumnConfig, // statuble el-table-column config
+                visiable: true,
+              },
             },
           },
         },
-        tableConfig: {},
+        tableConfig: {
+          headerButtons: [],
+          rowButtons: [],
+        },
         searchConfig: {}, // search bar config
         components: {},
       },
     },
-  ];
-}
+  ],
+};

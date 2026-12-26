@@ -62,15 +62,25 @@ export default {
               label: "", // display name
               // string config in table
               tableOption: {
-                ...elTableColumnConfig, // statuble el-table-column config
-                visiable: true,
+                ...elTableColumnConfig, // suitable el-table-column config
+                toFixed: 0, // round numbers to this many decimals
+                visible: true,
               },
             },
           },
         },
         tableConfig: {
-          headerButtons: [],
-          rowButtons: [],
+          headerButtons: [
+            {
+              label: "",
+              eventKey: "",
+              eventOptions: {},
+              ...elButtonConfig,
+            },
+          ],
+          rowButtons: [
+            { label: "", eventKey: "", eventOptions: {}, ...elButtonConfig },
+          ],
         },
         searchConfig: {}, // search bar config
         components: {},

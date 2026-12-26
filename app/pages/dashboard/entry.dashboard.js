@@ -1,6 +1,7 @@
 import boot from "$pages/boot.js";
 import Dashboard from "./dashboard.vue";
 
+/** @type {import("vue-router").RouteRecordRaw[]} */
 const routes = [];
 
 // header router

@@ -1,3 +1,16 @@
+/**
+ * @typedef {object} MenuItem
+ * @property {string} key - unique in the menu
+ * @property {string} name
+ * @property {"group" | "module"} menuType
+ * @property {MenuItem[]} [subMenu] - when menuType === "group"
+ * @property {"sider" | "iframe" | "schema" | "custom"} [moduleType]
+ * @property {{ menu: MenuItem[] }} [siderConfig]
+ * @property {{ path: string }} [iframeConfig]
+ * @property {{ path: string }} [customConfig]
+ * @property {{ api: string, schema: object, tableConfig?: object, searchConfig?: object }} [schemaConfig]
+ */
+
 export default {
   model: "dashboard",
   name: "",

@@ -1,9 +1,9 @@
-{
-  model: "dashboard";
-  name: "";
-  desc: "";
-  icon: "";
-  homePage: ""; // path of the project's home page
+export default {
+  model: "dashboard",
+  name: "",
+  desc: "",
+  icon: "",
+  homePage: "", // path of the project's home page
   // header menu
   menu: [
     {
@@ -47,13 +47,21 @@
               ...schema,
               type: "", // data type, e.g. string
               label: "", // display name
+              // string config in table
+              tableOption: {
+                ...elTableColumnConfig, // statuble el-table-column config
+                visiable: true,
+              },
             },
           },
         },
-        tableConfig: {},
+        tableConfig: {
+          headerButtons: [],
+          rowButtons: [],
+        },
         searchConfig: {}, // search bar config
         components: {},
       },
     },
-  ];
-}
+  ],
+};

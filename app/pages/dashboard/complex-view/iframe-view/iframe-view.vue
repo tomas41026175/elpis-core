@@ -10,7 +10,15 @@ import { useMenuStore } from "$store/menu.js";
 const route = useRoute();
 const menuStore = useMenuStore();
 
+/** URL shown in the iframe */
 const path = ref("");
+
+/**
+ * Show the iframeConfig.path of the current item: the side menu item (`sider_key`)
+ * when there is one, otherwise the header item (`key`).
+ *
+ * @returns {void}
+ */
 const setPath = () => {
   const { key, sider_key: siderKey } = route.query;
 

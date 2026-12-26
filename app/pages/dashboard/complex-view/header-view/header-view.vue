@@ -65,13 +65,23 @@ const menuStore = useMenuStore();
 const projectStore = useProjectStore();
 
 defineProps({
+  /** Name of the current project, shown in the project dropdown */
   projName: String,
 });
 
+/**
+ * @event menu-select - A menu item was clicked; payload: the clicked {@link import("$store/menu.js").MenuItem}
+ */
 const emit = defineEmits(["menu-select"]);
 
+/** Key of the highlighted header menu item */
 const activeKey = ref("");
 
+/**
+ * Highlight the menu item whose key is `route.query.key`.
+ *
+ * @returns {void}
+ */
 const setActiveKey = () => {
   const menuItem = menuStore.findMenuItem({
     key: "key",
@@ -85,6 +95,12 @@ watch([() => route.query.key, () => menuStore.menuList], setActiveKey, {
   immediate: true,
 });
 
+/**
+ * el-menu select handler: emit the clicked item to the dashboard.
+ *
+ * @param {string} menuKey - `index` of the clicked el-menu-item, which is the item's key
+ * @returns {void}
+ */
 const onMenuSelect = (menuKey) => {
   const menuItem = menuStore.findMenuItem({
     key: "key",
@@ -93,7 +109,13 @@ const onMenuSelect = (menuKey) => {
   emit("menu-select", menuItem);
 };
 
-// full page load: the dashboard reads proj_key once, when it starts
+/**
+ * Project dropdown handler: open the chosen project's homePage with a full page load,
+ * because the dashboard reads proj_key only once, when it starts.
+ *
+ * @param {string} event - Key of the chosen project (the dropdown item's `command`)
+ * @returns {void}
+ */
 const handleProjectCommand = (event) => {
   const projectItem = projectStore.projectList.find(
     (item) => item.key === event,

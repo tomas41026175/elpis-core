@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "paths": {
+      "$pages/*": ["./app/pages/*"],
+      "$common/*": ["./app/pages/common/*"],
+      "$widgets/*": ["./app/pages/widgets/*"],
+      "$store": ["./app/pages/store"],
+      "$store/*": ["./app/pages/store/*"]
+    },
+    "types": ["element-plus/global"]
+  },
+  "include": ["./app/pages/**/*"]
+}

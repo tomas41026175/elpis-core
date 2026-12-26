@@ -92,6 +92,7 @@ module.exports = {
   // how import paths are resolved
   resolve: {
     extensions: [".js", ".vue", ".less", ".css"],
+    // keep in sync with "paths" in jsconfig.json (editor resolution)
     alias: {
       $pages: path.resolve(process.cwd(), "./app/pages"),
       $common: path.resolve(process.cwd(), "./app/pages/common"),

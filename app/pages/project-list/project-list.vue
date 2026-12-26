@@ -46,6 +46,7 @@ import HeaderContainer from "$widgets/header-container/header-container.vue";
 
 const loading = ref(false);
 
+/** @type {import("vue").Ref<{ model: { key: string, name: string, desc: string }, project: Record<string, import("$store/project.js").ProjectItem> }[]>} Models with their projects, from GET /api/project/model_list */
 const modelList = ref([]);
 
 /**
@@ -77,7 +78,7 @@ onMounted(() => {
  * Click handler of a project card's enter button.
  * Opens the dashboard of that project in a new tab.
  *
- * @param {object} projItem - The clicked project, e.g. `{ key, name, desc, homePage }`
+ * @param {import("$store/project.js").ProjectItem} projItem - The clicked project
  */
 const onEnter = (projItem) => {
   window.open(`/view/dashboard#${projItem.homePage}`);

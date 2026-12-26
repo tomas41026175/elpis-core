@@ -33,7 +33,12 @@ onMounted(() => {
 
 const projName = ref("");
 
-// request /api/project/list and store it in the project store
+/**
+ * Load the projects of the current model into the project store (GET /api/project/list).
+ * On failure the store stays as it is.
+ *
+ * @returns {Promise<void>}
+ */
 const getProjectList = async () => {
   const res = await $curl({
     method: "get",
@@ -48,7 +53,12 @@ const getProjectList = async () => {
   projectStore.setProjectList(res.data);
 };
 
-// request /api/project and store its menu in the menu store
+/**
+ * Load the current project (GET /api/project): its name goes to `projName`,
+ * its menu to the menu store. On failure both stay as they are.
+ *
+ * @returns {Promise<void>}
+ */
 const getProjectConfig = async () => {
   const res = await $curl({
     method: "get",
@@ -66,7 +76,13 @@ const getProjectConfig = async () => {
   menuStore.setMenuList(menu);
 };
 
-// handle menu on click vallback
+/**
+ * Header menu click handler: open the route of the clicked item's moduleType.
+ * Does nothing when the item is already the current page.
+ *
+ * @param {import("$store/menu.js").MenuItem} menuItem - The clicked menu item
+ * @returns {void}
+ */
 const onMenuSelect = (menuItem) => {
   const { moduleType, key, customConfig } = menuItem;
 

@@ -1,55 +1,80 @@
-{
-    model: 'dashboard';
-    name: '';
-    desc: '';
-    icon: '';
-    homePage: ''; // path of the project's home page
-    // header menu
-    menu: [{
-        key: '', // unique in the menu; a project item overrides the model item with the same key
-        name: '', // menu name
-        menuType: '', // enum group / module
+/**
+ * @typedef {object} MenuItem
+ * @property {string} key - unique in the menu
+ * @property {string} name
+ * @property {"group" | "module"} menuType
+ * @property {MenuItem[]} [subMenu] - when menuType === "group"
+ * @property {"sider" | "iframe" | "schema" | "custom"} [moduleType]
+ * @property {{ menu: MenuItem[] }} [siderConfig]
+ * @property {{ path: string }} [iframeConfig]
+ * @property {{ path: string }} [customConfig]
+ * @property {{ api: string, schema: object, tableConfig?: object, searchConfig?: object }} [schemaConfig]
+ */
 
-        // menuType === group
-        subMenu: [{
-            // recursive: same fields as a menu item
-        }],
-        moduleType: '', // enum: sider / iframe / schema / custom, when menuType === module
+export default {
+  model: "dashboard",
+  name: "",
+  desc: "",
+  icon: "",
+  homePage: "", // path of the project's home page
+  // header menu
+  menu: [
+    {
+      key: "", // unique in the menu; a project item overrides the model item with the same key
+      name: "", // menu name
+      menuType: "", // enum group / module
 
-        // moduleType === sider
-        siderConfig: {
-            menu: [{
-                // recursive: same fields as a menu item (without moduleType === sider)
-            }],
+      // menuType === group
+      subMenu: [
+        {
+          // recursive: same fields as a menu item
         },
+      ],
+      moduleType: "", // enum: sider / iframe / schema / custom, when menuType === module
 
-        // moduleType === iframe
-        iframeConfig: {
-            path: '' // iframe path
-        },
+      // moduleType === sider
+      siderConfig: {
+        menu: [
+          {
+            // recursive: same fields as a menu item (without moduleType === sider)
+          },
+        ],
+      },
 
-        // moduleType === custom
-        customConfig: {},
+      // moduleType === iframe
+      iframeConfig: {
+        path: "", // iframe path
+      },
 
-        // moduleType === schema
-        schemaConfig: {
-            api: '', // data source API, RESTful
-            schema: {  // JSON Schema of one record
-                type: 'object',
-                properties: {
-                    key: {
-                        ...schema,
-                        type: '', // data type, e.g. string
-                        label: '' // display name
-                    }
-                }
+      // moduleType === custom
+      customConfig: {},
+
+      // moduleType === schema
+      schemaConfig: {
+        api: "", // data source API, RESTful
+        schema: {
+          // JSON Schema of one record
+          type: "object",
+          properties: {
+            key: {
+              ...schema,
+              type: "", // data type, e.g. string
+              label: "", // display name
+              // string config in table
+              tableOption: {
+                ...elTableColumnConfig, // statuble el-table-column config
+                visiable: true,
+              },
             },
-            tableConfig: {},
-            searchConfig: {}, // search bar config
-            components: {},
+          },
         },
-
-    }];
-
-
-}
+        tableConfig: {
+          headerButtons: [],
+          rowButtons: [],
+        },
+        searchConfig: {}, // search bar config
+        components: {},
+      },
+    },
+  ],
+};

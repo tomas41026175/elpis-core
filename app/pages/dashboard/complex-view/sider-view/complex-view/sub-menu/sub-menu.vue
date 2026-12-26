@@ -14,7 +14,15 @@
 </template>
 
 <script setup>
-const { menuItem } = defineProps(["menuItem"]);
+const { menuItem } = defineProps({
+  /** Group item whose subMenu is rendered; nested groups render this component again */
+  menuItem: {
+    type: /** @type {import("vue").PropType<import("$store/menu.js").MenuItem>} */ (
+      Object
+    ),
+    required: true,
+  },
+});
 </script>
 
 <style lang="less" scoped></style>

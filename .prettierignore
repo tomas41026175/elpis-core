@@ -5,8 +5,6 @@ app/public/dist/
 # vendored third-party files
 app/public/static/
 app/view/output/
-# pseudo-JS reference, not valid syntax
-docs/
 articles/
 notes/
 .archify/

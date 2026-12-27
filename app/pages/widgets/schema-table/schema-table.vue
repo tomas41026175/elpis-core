@@ -4,6 +4,7 @@
       v-if="schema && schema.properties"
       v-loading="loading"
       :data="tableData"
+      height="100%"
       class="table"
     >
       <template v-for="(schemaItem, key) in schema.properties">
@@ -34,10 +35,11 @@
         </template>
       </el-table-column>
     </el-table>
-    <el-row class="pagination">
+    <el-row justify="end" class="pagination">
       <el-pagination
         :current-page="currentPage"
         :page-size="pageSize"
+        :page-sizes="[10, 20, 50, 100, 200]"
         :total="total"
         layout="total, sizes, prev, pager, next, jumper"
         @size-change="onPageSizeChange"
@@ -173,6 +175,13 @@ const fetchTableData = async () => {
 
   tableData.value = buildTableData(res.data);
   total.value = res.metaData?.total ?? 0;
+
+  // deleting the last row of the last page leaves an empty page: step back to the new last page
+  const lastPage = Math.max(1, Math.ceil(total.value / pageSize.value));
+  if (tableData.value.length === 0 && currentPage.value > lastPage) {
+    currentPage.value = lastPage;
+    loadTableData();
+  }
 };
 
 /**
@@ -258,6 +267,7 @@ onBeforeUnmount(clearTimer);
 
   .table {
     flex: 1;
+    min-height: 0;
   }
 
   .pagination {

@@ -6,9 +6,86 @@ module.exports = {
       key: "product",
       name: "商品管理",
       menuType: "module",
-      moduleType: "custom",
-      customConfig: {
-        path: "/todo",
+      moduleType: "schema",
+      schemaConfig: {
+        api: "/api/product",
+        schema: {
+          type: "object",
+          properties: {
+            product_id: {
+              type: "string",
+              label: "商品 ID",
+              tableOption: {
+                width: 300,
+                "show-overflow-tooltip": true,
+              },
+            },
+            product_name: {
+              type: "string",
+              label: "商品名稱",
+              maxLength: 20,
+              minLength: 2,
+              tableOption: {
+                width: 200,
+              },
+            },
+            price: {
+              type: "number",
+              label: "價格",
+              minimum: 0,
+              tableOption: {
+                width: 150,
+                toFixed: 2,
+              },
+            },
+            inventory: {
+              type: "number",
+              label: "庫存",
+              minimum: 0,
+              tableOption: {
+                width: 150,
+              },
+            },
+            create_time: {
+              type: "string",
+              label: "建立時間",
+              tableOption: {},
+            },
+          },
+        },
+        tableConfig: {
+          headerButtons: [
+            {
+              label: "新增商品",
+              eventKey: "showComponent",
+              eventOptions: {
+                comName: "createForm",
+              },
+              type: "primary",
+              plain: true,
+            },
+          ],
+          rowButtons: [
+            {
+              label: "修改",
+              eventKey: "showComponent",
+              eventOptions: {
+                comName: "editForm",
+              },
+              type: "warning",
+            },
+            {
+              label: "刪除",
+              eventKey: "remove",
+              type: "danger",
+              eventOptions: {
+                params: {
+                  product_id: "schema::product_id",
+                },
+              },
+            },
+          ],
+        },
       },
     },
     {

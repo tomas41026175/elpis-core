@@ -1,7 +1,7 @@
 module.exports = {
   name: "jd",
   desc: "jd system",
-  homePage: "/todo?proj_key=jd&key=product",
+  homePage: "/schema?proj_key=jd&key=product",
   menu: [
     {
       key: "shop",

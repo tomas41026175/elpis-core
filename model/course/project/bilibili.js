@@ -1,7 +1,7 @@
 module.exports = {
   name: "bilibili course",
   desc: "bilibili course manage system",
-  homePage: "/todo?proj_key=bilibili&key=video",
+  homePage: "/schema?proj_key=bilibili&key=video",
   menu: [
     {
       key: "video",

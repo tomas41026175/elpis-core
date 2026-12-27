@@ -1,7 +1,7 @@
 module.exports = {
   name: "pdd",
   desc: "pdd system",
-  homePage: "/todo?proj_key=pdd&key=product",
+  homePage: "/schema?proj_key=pdd&key=product",
   menu: [
     {
       key: "product",

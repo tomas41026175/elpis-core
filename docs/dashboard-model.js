@@ -74,7 +74,13 @@ export default {
             {
               label: "",
               eventKey: "",
-              eventOptions: {},
+              eventOptions: {
+                // when event key === 'remove, edit...'
+                params: {
+                  //  paramKey = param's Key
+                  paramKey: rowValueKey, // rowValueKey === params value (when format === schema :xxx search pair string in table)
+                },
+              },
               ...elButtonConfig,
             },
           ],

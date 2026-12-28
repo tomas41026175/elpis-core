@@ -17,12 +17,12 @@ module.exports = (app, router) => {
 
   // schema-table requests `${schemaConfig.api}/list`
   router.get(
-    "/api/product/list",
+    "/api/proj/product/list",
     businessController.getList.bind(businessController),
   );
 
   router.delete(
-    "/api/product",
+    "/api/proj/product",
     businessController.remove.bind(businessController),
   );
 };

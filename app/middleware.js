@@ -50,4 +50,8 @@ module.exports = (app) => {
   // Step 6: API parameter validation
   // Validates request parameters against the JSON schemas in app/router-schema
   app.use(app.middlewares.apiParamsVerify);
+
+  // Step 7: Project key
+  // Puts the proj_key header of /api/proj/ requests on ctx.projKey
+  app.use(app.middlewares.projectHandler);
 };

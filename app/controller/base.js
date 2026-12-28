@@ -53,7 +53,7 @@ module.exports = (app) => {
      *
      * @param {import('koa').Context} ctx - Koa context object
      * @param {string} message - Error message
-     * @param {number} code - Business error code, e.g. 50000 (400 and 445 are used by the validation and signature middleware)
+     * @param {number} code - Business error code, e.g. 50000 (400, 445 and 446 are used by the validation, signature and project middleware)
      * @returns {void}
      *
      * @example

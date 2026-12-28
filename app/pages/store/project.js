@@ -9,7 +9,7 @@ import { ref } from "vue";
  * @property {string} [modelKey] - Key of the model the project extends
  * @property {string} name - Project name
  * @property {string} desc - Project description
- * @property {string} homePage - Hash route opened by default, e.g. "/todo?proj_key=pdd&key=product"; may be ""
+ * @property {string} homePage - history route opened by default, e.g. "/todo?proj_key=pdd&key=product"; may be ""
  */
 
 export const useProjectStore = defineStore("project", () => {

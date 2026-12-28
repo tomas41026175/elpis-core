@@ -44,14 +44,19 @@ module.exports = (app) => {
      * Get one page of products.
      *
      * @param {object} params
+     * @param {string} params.projKey - Project key, put in front of every product_name, e.g. "pdd-product1"
      * @param {number} params.page - Page number, from 1
      * @param {number} params.size - Rows per page
      * @returns {Promise<{ list: Product[], total: number }>} Rows of the page and the count of all rows
      */
-    async getList({ page, size }) {
+    async getList({ projKey, page, size }) {
       const start = (page - 1) * size;
       return {
-        list: productList.slice(start, start + size),
+        // copies: the sample rows are shared by every project
+        list: productList.slice(start, start + size).map((item) => ({
+          ...item,
+          product_name: `${projKey}-${item.product_name}`,
+        })),
         total: productList.length,
       };
     }

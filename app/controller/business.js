@@ -17,13 +17,14 @@ module.exports = (app) => {
     /**
      * Get one page of products.
      *
-     * @route GET /api/product/list
+     * @route GET /api/proj/product/list
      * @param {import('koa').Context} ctx - `ctx.request.query.page` / `size` are strings (checked by router-schema)
      * @returns {Promise<void>} `{ success, data: Product[], metaData: { total } }`
      */
     async getList(ctx) {
       const { page = "1", size = "50" } = ctx.request.query;
       const { list, total } = await app.service.business.getList({
+        projKey: ctx.projKey,
         page: Number(page),
         size: Number(size),
       });
@@ -35,7 +36,7 @@ module.exports = (app) => {
     /**
      * Delete one product.
      *
-     * @route DELETE /api/product
+     * @route DELETE /api/proj/product
      * @param {import('koa').Context} ctx - `ctx.request.body.product_id` is the product id
      * @returns {Promise<void>} `{ success, data: { product_id } }`, or code 404 when no product has this id
      */

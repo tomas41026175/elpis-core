@@ -101,7 +101,7 @@ const removeData = async ({ btnConfig, rowData }) => {
     data: { [removeKey]: removeValue },
   });
 
-  // 3. $curl never rejects; it shows a message only for codes 400 / 445 / 50000,
+  // 3. $curl never rejects; it shows a message only for codes 400 / 445 / 446 / 50000,
   // so timeouts and network errors would otherwise fail silently
   if (!res?.success) {
     schemaTableRef.value?.hideLoading();

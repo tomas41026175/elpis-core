@@ -17,4 +17,5 @@ module.exports = (app, router) => {
 
   // renders app/view/output/entry.<page>.tpl
   router.get("/view/:page", viewController.renderPage.bind(viewController));
+  router.get("/view/:page/*", viewController.renderPage.bind(viewController));
 };

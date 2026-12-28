@@ -7,9 +7,11 @@ import "element-plus/es/components/message/style/css";
 /**
  * Send a signed request to the backend API.
  *
- * Adds the `s_t` / `s_sign` headers that the api-sign-verify middleware checks.
+ * Adds the `s_t` / `s_sign` headers that the api-sign-verify middleware checks,
+ * and `proj_key` (for project-handler) on `/api/proj/` requests when the page has
+ * a current project.
  * Never rejects: check `success` instead of using try/catch. A failed API response
- * with code 400, 445 or 50000 also shows an error message on the page.
+ * with code 400, 445, 446 or 50000 also shows an error message on the page.
  *
  * @param {object} options
  * @param {string} options.url - Request path, e.g. "/api/project/list"
@@ -44,6 +46,17 @@ const curl = ({
   const signKey = "saiudbiqwbiwbdlibdliwq";
   const st = Date.now();
 
+  const dtoHeaders = {
+    ...headers,
+    s_t: st,
+    s_sign: md5(`${signKey}_${st}`),
+  };
+
+  // same path check as app/middleware/project-handler.js
+  if (url.indexOf("/api/proj/") > -1 && window.projKey) {
+    dtoHeaders.proj_key = window.projKey;
+  }
+
   // map our option names to axios' names (query => params)
   const ajaxSetting = {
     url,
@@ -52,11 +65,7 @@ const curl = ({
     data,
     responseType,
     timeout,
-    headers: {
-      ...headers,
-      s_t: st,
-      s_sign: md5(`${signKey}_${st}`),
-    },
+    headers: dtoHeaders,
   };
 
   return axios
@@ -75,6 +84,8 @@ const curl = ({
           ElMessage.error("request params invalid");
         } else if (code === 445) {
           ElMessage.error("request not allow");
+        } else if (code === 446) {
+          ElMessage.error("project key not found");
         } else if (code === 50000) {
           ElMessage.error(errorMessage);
         }

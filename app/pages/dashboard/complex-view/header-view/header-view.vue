@@ -121,10 +121,7 @@ const handleProjectCommand = (event) => {
     (item) => item.key === event,
   );
   if (!projectItem || !projectItem.homePage) return;
-  window.location.replace(
-    `${origin}${window.location.pathname}#${projectItem.homePage}`,
-  );
-  window.location.reload();
+  window.location.href = `/view/dashboard${projectItem.homePage}`;
 };
 </script>
 

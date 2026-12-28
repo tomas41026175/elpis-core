@@ -23,7 +23,7 @@ const route = useRoute();
 const menuStore = useMenuStore();
 const projectStore = useProjectStore();
 
-// current project, from the hash route: /view/dashboard#/todo?proj_key=<key>&key=<menu key>
+// current project, from the URL: /view/dashboard/todo?proj_key=<key>&key=<menu key>
 const projKey = route.query.proj_key;
 
 onMounted(() => {
@@ -97,7 +97,7 @@ const onMenuSelect = (menuItem) => {
   };
 
   router.push({
-    path: pathMap[moduleType],
+    path: `/view/dashboard${pathMap[moduleType]}`,
     query: {
       proj_key: route.query.proj_key,
       key,

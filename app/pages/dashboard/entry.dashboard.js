@@ -6,22 +6,22 @@ const routes = [];
 
 // header router
 routes.push({
-  path: "/iframe",
+  path: "/view/dashboard/iframe",
   component: () => import("./complex-view/iframe-view/iframe-view.vue"),
 });
 routes.push({
-  path: "/schema",
+  path: "/view/dashboard/schema",
   component: () => import("./complex-view/schema-view/schema-view.vue"),
 });
 //custom route
 routes.push({
-  path: "/todo",
+  path: "/view/dashboard/todo",
   component: () => import("./todo/todo.vue"),
 });
 
 // sider router
 routes.push({
-  path: "/sider",
+  path: "/view/dashboard/sider",
   component: () => import("./complex-view/sider-view/sider-view.vue"),
   children: [
     {
@@ -41,7 +41,7 @@ routes.push({
 
 // sider has no component
 routes.push({
-  path: "/sider/:chapters+",
+  path: "/view/dashboard/sider/:chapters+",
   component: () => import("./complex-view/sider-view/sider-view.vue"),
 });
 

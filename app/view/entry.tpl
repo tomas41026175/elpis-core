@@ -9,6 +9,10 @@
   </head>
   <body>
     <div id="root"></div>
+    <input type="text"
+           name="projKey"
+           value="{{ projKey }}"
+           style="display: none">
     <input type="text" name="env" value="{{ env }}" style="display: none" />
     <input type="text"
            name="options"
@@ -17,6 +21,7 @@
   </body>
   <script>
     try {
+      window.projKey = document.querySelector("input[name='projKey']").value;
       window.env = document.querySelector("input[name='env']").value;
       const options = document.querySelector("input[name='options']").value;
       window.options = JSON.parse(options);

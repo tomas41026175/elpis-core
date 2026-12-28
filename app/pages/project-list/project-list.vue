@@ -81,7 +81,7 @@ onMounted(() => {
  * @param {import("$store/project.js").ProjectItem} projItem - The clicked project
  */
 const onEnter = (projItem) => {
-  window.open(`/view/dashboard#${projItem.homePage}`);
+  window.open(`/view/dashboard${projItem.homePage}`);
 };
 </script>
 <style lang="less" scoped>

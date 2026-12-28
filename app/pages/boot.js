@@ -6,7 +6,7 @@ import "element-plus/theme-chalk/dark/css-vars.css";
 
 import pinia from "$store";
 
-import { createRouter, createWebHashHistory } from "vue-router";
+import { createRouter, createWebHistory } from "vue-router";
 
 /**
  * Create the Vue app of a page and mount it on `#root`.
@@ -14,7 +14,7 @@ import { createRouter, createWebHashHistory } from "vue-router";
  *
  * @param {import('vue').Component} pageComponent - Root component of the page
  * @param {object} [options]
- * @param {import('vue-router').RouteRecordRaw[]} [options.routes] - Page routes (hash mode); without them no router is installed
+ * @param {import('vue-router').RouteRecordRaw[]} [options.routes] - Page routes (history mode); without them no router is installed
  * @param {import('vue').Plugin[]} [options.libs] - Extra Vue plugins, passed to `app.use` in order
  * @returns {void}
  *
@@ -37,7 +37,7 @@ export default (pageComponent, { routes, libs } = {}) => {
   // with routes, wait for the first navigation before mounting so the page does not flash empty
   if (routes && routes.length) {
     const router = createRouter({
-      history: createWebHashHistory(),
+      history: createWebHistory(), // use history mode
       routes,
     });
     app.use(router);

@@ -22,11 +22,13 @@ module.exports = (app) => {
      * turns into a 302 redirect to `app.options.homePage`, or a 404 when it is not set.
      *
      * Template data:
+     * - `projKey`: `proj_key` from the query string, empty when the URL has none
      * - `name`: `app.options.name` (default "Elpis")
      * - `env`: current env, `app.$env.get()`
      * - `options`: `app.options` as a JSON string
      *
      * @route GET /view/:page
+     * @route GET /view/:page/* - same page; the rest of the path belongs to the page's vue-router
      * @param {import('koa').Context} ctx - Koa context object; `ctx.params.page` is the page name, e.g. "project-list"
      * @returns {Promise<void>} Writes the rendered HTML to `ctx.body`
      *
@@ -36,6 +38,7 @@ module.exports = (app) => {
      */
     async renderPage(ctx) {
       await ctx.render(`output/entry.${ctx.params.page}`, {
+        projKey: ctx.query.proj_key,
         name: app.options?.name || "Elpis",
         env: app.$env.get(),
         options: JSON.stringify(app.options || {}),

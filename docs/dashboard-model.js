@@ -64,7 +64,12 @@ export default {
               tableOption: {
                 ...elTableColumnConfig, // suitable el-table-column config
                 toFixed: 0, // round numbers to this many decimals
-                visible: true,
+                visible: true, // default => true ( none or false no display)
+              },
+              searchOption: {
+                ...elementComponentConfig,
+                comType: "", // component type  input/ select ....
+                default: "", // default value
               },
             },
           },

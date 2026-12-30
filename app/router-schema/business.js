@@ -15,6 +15,7 @@ module.exports = {
       query: {
         type: "object",
         properties: {
+          product_name: { type: "string" },
           page: { type: "string", pattern: "^[1-9]\\d*$" },
           size: { type: "string", pattern: "^[1-9]\\d*$" },
         },

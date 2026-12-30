@@ -1,5 +1,10 @@
 <template>
-  <el-form v-if="schema?.properties" inline class="schema-search-bar">
+  <el-form
+    v-if="schema?.properties"
+    inline
+    class="schema-search-bar"
+    @submit.prevent="search"
+  >
     <!-- dynamic components -->
     <el-form-item
       v-for="(schemaItem, key) in schema.properties"
@@ -98,6 +103,18 @@ defineExpose({ reset, getValue });
 
   .search-btn {
     width: 100px;
+  }
+
+  .input {
+    width: 180px;
+  }
+
+  .select {
+    width: 180px;
+  }
+
+  .dynamicSelect {
+    width: 180px;
   }
 
   .reset-btn {

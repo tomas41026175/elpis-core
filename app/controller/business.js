@@ -22,9 +22,15 @@ module.exports = (app) => {
      * @returns {Promise<void>} `{ success, data: Product[], metaData: { total } }`
      */
     async getList(ctx) {
-      const { page = "1", size = "50" } = ctx.request.query;
+      const {
+        product_name: productName,
+        page = "1",
+        size = "50",
+      } = ctx.request.query;
+
       const { list, total } = await app.service.business.getList({
         projKey: ctx.projKey,
+        productName,
         page: Number(page),
         size: Number(size),
       });

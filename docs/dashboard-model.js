@@ -70,6 +70,11 @@ export default {
                 ...elementComponentConfig,
                 comType: "", // component type  input/ select ....
                 default: "", // default value
+
+                // comType = select
+                enumList: [],
+
+                // comType = dynamicSelect
               },
             },
           },

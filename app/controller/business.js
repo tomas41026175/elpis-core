@@ -56,6 +56,20 @@ module.exports = (app) => {
 
       this.success(ctx, { product_id: productId });
     }
+
+    /**
+     * Get the product names for the search bar's dynamic select.
+     *
+     * @route GET /api/proj/product_enum/list
+     * @param {import('koa').Context} ctx
+     * @returns {Promise<void>} `{ success, data: { key, label, value }[] }`
+     */
+    async getProductEnumList(ctx) {
+      const { list } = await app.service.business.getProductEnumList({
+        projKey: ctx.projKey,
+      });
+      this.success(ctx, list);
+    }
   }
 
   return BusinessController;

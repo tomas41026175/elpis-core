@@ -28,7 +28,10 @@ module.exports = {
               tableOption: {
                 width: 200,
               },
-              searchOption: { comType: "input" },
+              searchOption: {
+                comType: "dynamicSelect",
+                url: "/api/proj/product_enum/list",
+              },
             },
             price: {
               type: "number",
@@ -63,11 +66,13 @@ module.exports = {
               tableOption: {
                 width: 150,
               },
+              searchOption: { comType: "input" },
             },
             create_time: {
               type: "string",
               label: "建立時間",
               tableOption: {},
+              searchOption: { comType: "dateRange", format: "YYYY-MM-DD" },
             },
           },
         },

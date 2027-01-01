@@ -1,7 +1,13 @@
 <template>
-  <el-select v-model="dtoValue" v-bind="schema.option" class="dynamicSelect">
+  <!-- clearable: clearing means "no filter", so no "all" option is needed -->
+  <el-select
+    v-model="dtoValue"
+    v-bind="schema.option"
+    clearable
+    class="dynamicSelect"
+  >
     <el-option
-      v-for="item in schema.option?.enumList"
+      v-for="item in enumList"
       :key="item.key"
       :value="item.value"
       :label="item.label"
@@ -29,21 +35,22 @@ const getValue = () => {
 };
 
 const reset = () => {
-  dtoValue.value = schema?.option?.default ?? schema.option?.enumList[0].value;
+  dtoValue.value = schema.option?.default ?? undefined;
 };
 
 const enumList = ref([]);
 const fetchEnumList = async () => {
   const res = await $curl({
     method: "get",
-    url: "???",
+    url: schema.option.url,
     data: {}, // request params
   });
 
   if (res.data?.length > 0) {
     enumList.value.push(...res?.data);
   }
-  return [];
+
+  return enumList.value;
 };
 
 onMounted(() => {

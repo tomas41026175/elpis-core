@@ -81,5 +81,21 @@ module.exports = (app) => {
       productList.splice(index, 1);
       return true;
     }
+
+    /**
+     * Get the product names for a search select.
+     *
+     * @param {object} params
+     * @param {string} params.projKey - Project key, same prefix as getList
+     * @returns {Promise<{ list: { key: string, label: string, value: string }[] }>}
+     */
+    async getProductEnumList({ projKey }) {
+      // same prefixed name as getList, so the chosen value matches the product_name filter
+      const list = productList.map((item) => {
+        const name = `${projKey}-${item.product_name}`;
+        return { key: item.product_id, label: name, value: name };
+      });
+      return { list };
+    }
   };
 };

@@ -22,9 +22,15 @@ module.exports = (app) => {
      * @returns {Promise<void>} `{ success, data: Product[], metaData: { total } }`
      */
     async getList(ctx) {
-      const { page = "1", size = "50" } = ctx.request.query;
+      const {
+        product_name: productName,
+        page = "1",
+        size = "50",
+      } = ctx.request.query;
+
       const { list, total } = await app.service.business.getList({
         projKey: ctx.projKey,
+        productName,
         page: Number(page),
         size: Number(size),
       });
@@ -49,6 +55,20 @@ module.exports = (app) => {
       }
 
       this.success(ctx, { product_id: productId });
+    }
+
+    /**
+     * Get the product names for the search bar's dynamic select.
+     *
+     * @route GET /api/proj/product_enum/list
+     * @param {import('koa').Context} ctx
+     * @returns {Promise<void>} `{ success, data: { key, label, value }[] }`
+     */
+    async getProductEnumList(ctx) {
+      const { list } = await app.service.business.getProductEnumList({
+        projKey: ctx.projKey,
+      });
+      this.success(ctx, list);
     }
   }
 

@@ -49,16 +49,21 @@ module.exports = (app) => {
      * @param {number} params.size - Rows per page
      * @returns {Promise<{ list: Product[], total: number }>} Rows of the page and the count of all rows
      */
-    async getList({ projKey, page, size }) {
+    async getList({ projKey, productName, page, size }) {
+      // copies: the sample rows are shared by every project
+      let list = productList.map((item) => ({
+        ...item,
+        product_name: `${projKey}-${item.product_name}`,
+      }));
+
+      // filter before paging, so every page and the total are right
+      if (productName) {
+        list = list.filter((item) => item.product_name.includes(productName));
+      }
+
       const start = (page - 1) * size;
-      return {
-        // copies: the sample rows are shared by every project
-        list: productList.slice(start, start + size).map((item) => ({
-          ...item,
-          product_name: `${projKey}-${item.product_name}`,
-        })),
-        total: productList.length,
-      };
+
+      return { list: list.slice(start, start + size), total: list.length };
     }
 
     /**
@@ -75,6 +80,22 @@ module.exports = (app) => {
       if (index < 0) return false;
       productList.splice(index, 1);
       return true;
+    }
+
+    /**
+     * Get the product names for a search select.
+     *
+     * @param {object} params
+     * @param {string} params.projKey - Project key, same prefix as getList
+     * @returns {Promise<{ list: { key: string, label: string, value: string }[] }>}
+     */
+    async getProductEnumList({ projKey }) {
+      // same prefixed name as getList, so the chosen value matches the product_name filter
+      const list = productList.map((item) => {
+        const name = `${projKey}-${item.product_name}`;
+        return { key: item.product_id, label: name, value: name };
+      });
+      return { list };
     }
   };
 };

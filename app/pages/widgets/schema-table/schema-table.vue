@@ -92,6 +92,10 @@ const props = defineProps({
   },
   /** table data source api */
   api: { type: String, default: "" },
+
+  /** extra query params of the list request, e.g. search conditions */
+  apiParams: { type: Object, default: () => ({}) },
+
   /** buttons in the operation column */
   buttons: {
     type: /** @type {import("vue").PropType<ButtonConfig[]>} */ (Array),
@@ -99,7 +103,7 @@ const props = defineProps({
   },
 });
 
-const { schema, api, buttons } = toRefs(props);
+const { schema, api, buttons, apiParams } = toRefs(props);
 
 const emit = defineEmits(["operate"]);
 
@@ -133,7 +137,6 @@ const clearTimer = () => {
   clearTimeout(timerId);
   timerId = null;
 };
-
 /** Debounced reload: calls within 100 ms end up as one request. */
 const loadTableData = () => {
   clearTimeout(timerId);
@@ -157,6 +160,7 @@ const fetchTableData = async () => {
     method: "get",
     url: `${api.value}/list`,
     query: {
+      ...apiParams.value,
       page: currentPage.value,
       size: pageSize.value,
     },
@@ -244,7 +248,7 @@ defineExpose({
 
 // reload from page 1 when the page switches to another schema or api
 watch(
-  [schema, api],
+  [schema, api, apiParams],
   () => {
     initData();
   },

@@ -198,4 +198,15 @@ module.exports = (app) => {
 - CommonJS、pnpm
 - controller 與 service 必須匯出 class，由 loader 負責 `new`
 - 程式註解與 log 使用英文；log 格式為 `-- [start] xxx --` / `-- [exception] xxx --`
-- `.tpl` 模板使用 djLint 格式化與檢查（設定在 `.vscode/settings.json`）
+- `.tpl` 模板使用 djLint 格式化與檢查（profile 設為 `nunjucks`）
+
+### 編輯器
+
+`.vscode/` 不放進 repo，每個人自己設定。用 VS Code 的話建議安裝：
+
+- Prettier（`esbenp.prettier-vscode`）：存檔時格式化，設定讀 `.prettierrc.json`
+- ESLint（`dbaeumer.vscode-eslint`）
+- Vue - Official（`Vue.volar`）
+- djLint（`monosans.djlint`）：`*.tpl` 要對應到 `nunjucks` 語言，djLint 的 profile 設為 `nunjucks`
+
+格式與 lint 最後都由 pre-commit 檢查，編輯器設定只是讓問題早點出現。

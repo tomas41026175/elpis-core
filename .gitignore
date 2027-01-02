@@ -8,3 +8,6 @@ CLAUDE.md
 !/.archify/*/
 !/.archify/*/candidate.json
 !/.archify/*/*.html
+.DS_Store
+/app/public/dist
+/app/view/output

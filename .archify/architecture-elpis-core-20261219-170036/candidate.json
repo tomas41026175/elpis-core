@@ -37,8 +37,8 @@
       "icon": "server",
       "label": "elpis-core start()",
       "sublabel": "建 Koa app、依序跑 loader",
-      "detail": "app.baseDir = process.cwd()；app.businessPath = <cwd>/app；7 個 loader 依陣列順序執行，router 必須最後",
-      "explanation": "框架核心。start() 先 new 一個 Koa 實例，掛上 app.options、app.baseDir（目前工作目錄）、app.businessPath（<cwd>/app 業務目錄）和 app.env。接著依序呼叫 7 個 loader，每個都是 loader(app)，把掃描到的模組掛回 app。middleware loader 跑完後，會額外嘗試載入 app/middlewares/index.js 來註冊全域中介層，失敗時只印 there is no middleware file。全部載入完成後呼叫 app.listen(port, host) 啟動伺服器。",
+      "detail": "app.$env、baseDir、businessPath；6 個 loader 依序 → app/middleware.js → router（最後）",
+      "explanation": "框架核心。start() 先 new 一個 Koa 實例，掛上 app.options、app.baseDir（目前工作目錄）、app.businessPath（<cwd>/app）和 app.$env。接著依陣列順序呼叫 6 個 loader：config → middleware → router-schema → controller → service → extend，每個都是 loader(app)。然後用 fs.existsSync 檢查 app/middleware.js，存在才 require 註冊全域中介層（不包 try/catch，檔案裡的錯誤會讓啟動失敗）。最後載入 router，呼叫 app.listen(port, host)。",
       "row": 2,
       "col": 1,
       "size": [
@@ -53,7 +53,7 @@
       "label": "env.js",
       "sublabel": "讀 _ENV，預設 local",
       "detail": "get() = process.env._ENV ?? \"local\"；isLocal / isBeta / isProduction 都透過 get() 判斷",
-      "explanation": "環境判斷工具，掛在 app.env。get() 讀取環境變數 _ENV，沒設定時預設為 local。isLocal()、isBeta()、isProduction() 都透過 get() 判斷，所以預設值只寫在一個地方（這是本次修正：原本 isLocal() 在 _ENV 未設定時回傳 false，導致 local 設定檔不會被載入）。Windows 設定方式：$env:_ENV=\"beta\"; pnpm start。注意：它覆蓋了 Koa 內建的 app.env 字串屬性，建議改名為 $env（P2）。",
+      "explanation": "環境判斷工具，掛在 app.$env（不用 app.env，因為那是 Koa 內建的 NODE_ENV 字串）。get() 讀環境變數 _ENV，沒設定時預設為 local；isLocal()、isBeta()、isProduction() 都透過 get() 判斷，預設值只寫在一個地方。Windows 設定方式：$env:_ENV=\"beta\"; pnpm start，或 pnpm beta（cross-env）。",
       "row": 4,
       "col": 0,
       "size": [
@@ -65,10 +65,10 @@
       "id": "nested",
       "type": "backend",
       "icon": "tool",
-      "label": "巢狀 loader ×3",
-      "sublabel": "middleware · controller · service（1·3·4）",
-      "detail": "glob.sync(\"**/*.js\", { cwd })；demo/custom-service.js → app.service.demo.customService",
-      "explanation": "三個結構相同的 loader。用 glob 的相對路徑掃描 app/middlewares、app/controller、app/service 底下所有 .js（含子資料夾）。檔案路徑去掉 .js、把 -x / _x 轉成 camelCase，再用 \"/\" 切成陣列，逐層建立巢狀物件。例如 demo/custom-service.js 會變成 app.service.demo.customService。controller 和 service 檔案匯出 (app) => instance，loader 會傳入 app 呼叫；middleware 目前只 require、不傳 app（是否統一列為 P2）。沒有任何檔案時，掛上的是空物件 {}，不是 undefined。",
+      "label": "base loader ×3",
+      "sublabel": "middleware · controller · service（2·4·5）",
+      "detail": "loadModules(app, dir, transform)；glob.sync(\"**/*.js\", { cwd })；demo/custom-service.js → app.service.demo.customService",
+      "explanation": "三個 loader 共用 elpis-core/loader/base.js 的 loadModules(app, dir, transform)。用 glob 的相對路徑掃描 app/middleware、app/controller、app/service 底下所有 .js（含子資料夾），去掉 .js、轉 camelCase、用 \"/\" 切開逐層建立巢狀物件。每個檔案匯出 (app) => ...，loader 傳入 app 呼叫：controller、service 回傳 class，transform 做 new Cls()；middleware 回傳 async (ctx, next) => {}，掛在 app.middlewares（複數）。沒有 try/catch，任何一個模組壞掉都會讓啟動失敗。",
       "row": 1,
       "col": 2,
       "size": [
@@ -81,9 +81,9 @@
       "type": "backend",
       "icon": "filter",
       "label": "router-schema loader",
-      "sublabel": "順序 2 · 合併成 app.routerSchema",
-      "detail": "每個檔案匯出 { \"<api>\": <jsonSchema> }，展開合併成一個物件；有檔案時 const 重新賦值會 TypeError（P2）",
-      "explanation": "載入 app/router-schema 底下所有 .js。每個檔案匯出「API 路徑 → JSON Schema」的對照表，loader 把它們合併成一個平的物件 app.routerSchema，之後搭配 ajv 做 API 參數校驗。已知問題（P2，尚未修）：合併時對 const routerSchema 重新賦值，只要資料夾裡有任何檔案就會丟出 TypeError。目前沒有檔案所以沒爆。它仍使用 absolute: true，但只做合併、不算名稱，所以沒有 Windows 分隔符問題。",
+      "sublabel": "順序 3 · 合併成 app.routerSchema",
+      "detail": "每個檔案匯出 { \"<api>\": <jsonSchema> }，展開合併成一個物件",
+      "explanation": "載入 app/router-schema 底下所有 .js。每個檔案匯出「API 路徑 → JSON Schema」的對照表，loader 把它們合併成一個平的物件 app.routerSchema，供 apiParamsVerify 用 ajv 校驗參數。每個檔案各自包在 try/catch 裡，載入失敗只印 [exception] 後繼續。目前有 project.js（api/project/list）。",
       "row": 0,
       "col": 2,
       "size": [
@@ -96,9 +96,9 @@
       "type": "backend",
       "icon": "edit",
       "label": "config loader",
-      "sublabel": "順序 5 · default 被環境檔覆蓋",
+      "sublabel": "順序 1 · default 被環境檔覆蓋",
       "detail": "Object.assign(config.default.js, config.<env>.js) → app.config",
-      "explanation": "讀取根目錄 config/（不是 app/config）。先載入 config.default.js，再依 app.env 載入 config.local.js、config.beta.js 或 config.production.js，用 Object.assign 覆蓋，結果掛在 app.config。兩次 require 各自包在 try/catch 裡，找不到檔案只印錯誤、不中斷啟動。已知限制（P2）：它排在第 5 個，所以 middleware、router-schema、controller、service 載入時都還拿不到 app.config。",
+      "explanation": "最先執行，其他模組建立時就能讀到 app.config。讀取根目錄 config/（不是 app/config）：先載入 config.default.js，再依 app.$env 載入 config.local.js、config.beta.js 或 config.prod.js（_ENV=production 時），用 Object.assign 覆蓋，結果掛在 app.config。兩次 require 各自包在 try/catch 裡，找不到檔案只印 [exception]、不中斷啟動。",
       "row": 4,
       "col": 2,
       "size": [
@@ -112,8 +112,8 @@
       "icon": "sync",
       "label": "extend loader",
       "sublabel": "順序 6 · 直接掛 app.<name>",
-      "detail": "glob.sync(\"*.js\")（只掃第一層）；name in app 時印 [extended load error] 並跳過",
-      "explanation": "載入 app/extend 第一層的 .js（子資料夾會被忽略）。檔名轉成 camelCase 後，直接掛在 app 上，例如 custom-logger.js 會變成 app.customLogger，不經過 app.extend。掛載前用 name in app 檢查撞名：連 Koa 原型上的 listen、use，以及先前 loader 掛的 service、config 都檢查得到。撞名時印出 [extended load error] 並跳過該檔。檔案需匯出 (app) => {...}。",
+      "detail": "glob.sync(\"*.js\")（只掃第一層）；name in app 時印 [exception] 並跳過",
+      "explanation": "載入 app/extend 第一層的 .js（子資料夾會被忽略）。檔名轉成 camelCase 後直接掛在 app 上，例如 log.js 會變成 app.log（log.js 另外自己設定 app.logger，給中介層使用）。掛載前用 name in app 檢查撞名：Koa 原型上的 listen、use，以及先前 loader 掛的 service、config 都檢查得到。撞名時印 [exception] 並跳過該檔。",
       "row": 2,
       "col": 2,
       "size": [
@@ -128,7 +128,7 @@
       "label": "router loader",
       "sublabel": "順序 7（最後）· 註冊路由",
       "detail": "每個檔案匯出 (app, router) => {}；最後加 router.get(\"*\") 302 → homePage",
-      "explanation": "必須最後執行，因為路由會用到前面掛好的 controller 和 middleware。它建立一個 koa-router，讓 app/router 底下每個檔案用 (app, router) => { router.get(...) } 註冊路由。最後加一條兜底路由 router.get(\"*\")：所有未匹配的 GET 請求都 302 重新導向到 options.homePage。最後呼叫 app.use(router.routes()) 和 app.use(router.allowedMethods()) 掛到 Koa。",
+      "explanation": "必須最後執行，因為路由會用到前面掛好的 controller 和全域中介層。它建立一個 koa-router，讓 app/router 底下每個檔案用 (app, router) => {} 註冊路由；每個檔案各自包在 try/catch 裡，載入失敗只印 [exception]。目前有 project.js（GET /api/project/list）和 view.js（GET /view/:page）。最後加一條兜底路由 router.get(\"*\")：未匹配的 GET 都 302 導向 options.homePage，再 app.use(router.routes()) 和 allowedMethods()。",
       "row": 3,
       "col": 2,
       "size": [
@@ -141,9 +141,9 @@
       "type": "database",
       "icon": "doc",
       "label": "app/ 業務目錄",
-      "sublabel": "middlewares · controller · service · extend …",
-      "detail": "app.businessPath = path.resolve(cwd, \"app\")；子資料夾：middlewares、router-schema、controller、service、extend、router",
-      "explanation": "業務程式碼放這裡，框架依「約定的資料夾名稱」自動掃描載入，不需要手動 import。子資料夾有：middlewares、router-schema、controller、service、extend、router。另外 app/middlewares/index.js 是全域中介層的註冊檔，由 start() 額外載入；但它也會被 middleware loader 掃進去，變成 app.middlewares.index（P2：建議改放 app/middleware.js）。目前這個資料夾只有測試檔。",
+      "sublabel": "middleware · controller · service · view …",
+      "detail": "app.businessPath = path.resolve(cwd, \"app\")；子資料夾：middleware、router-schema、controller、service、extend、router、view、public",
+      "explanation": "業務程式碼放這裡，框架依約定的資料夾名稱自動掃描載入，不需要手動 import。子資料夾：middleware、router-schema、controller、service、extend、router。另外 app/middleware.js 是全域中介層的註冊檔；app/view/output 放渲染用的模板（不對外開放）；app/public 只放靜態資源，由 koa-static 開放。",
       "row": 0,
       "col": 1,
       "size": [
@@ -156,9 +156,9 @@
       "type": "database",
       "icon": "doc",
       "label": "config/ 設定檔",
-      "sublabel": "default · local · beta · production",
+      "sublabel": "default · local · beta · prod",
       "detail": "path.resolve(app.baseDir, \"config\")",
-      "explanation": "根目錄的設定檔資料夾。config.default.js 放共用設定，config.local.js、config.beta.js、config.production.js 依 _ENV 覆蓋同名欄位。路徑用 path.resolve(baseDir, \"config\") 組成；本次修正前寫成 path.resolve(baseDir, `${sep}config`)，在 Windows 上會被解析成 C:\\config。",
+      "explanation": "根目錄的設定檔資料夾。config.default.js 放共用設定，config.local.js、config.beta.js、config.prod.js 依 _ENV 覆蓋同名欄位（_ENV=production 對應 config.prod.js）。路徑用 path.resolve(baseDir, \"./config\") 組成。",
       "row": 4,
       "col": 1,
       "size": [
@@ -172,8 +172,8 @@
       "icon": "server",
       "label": "Koa app",
       "sublabel": "0.0.0.0:8080",
-      "detail": "app.middlewares / routerSchema / controller / service / config / <extend> / router",
-      "explanation": "所有 loader 的產出都掛在這個 Koa 實例上，形成統一的存取入口：app.middlewares、app.routerSchema、app.controller、app.service、app.config、各個 extend（app.customLogger 等），以及註冊好的路由。之後 controller、service 只要拿到 app，就能用 app.service.xxx、app.config 取用其他模組，這就是「按約定自動裝配」的核心。最後由 start() 呼叫 app.listen 監聽 port。",
+      "detail": "app.middlewares / routerSchema / controller / service / config / log / logger / router",
+      "explanation": "所有 loader 的產出都掛在這個 Koa 實例上：app.config、app.middlewares、app.routerSchema、app.controller、app.service、extend（app.log、app.logger），以及註冊好的路由。controller、service 只要拿到 app，就能用 app.service.xxx、app.config 取用其他模組。最後由 start() 呼叫 app.listen 監聽 port。",
       "row": 2,
       "col": 3,
       "size": [
@@ -187,9 +187,24 @@
       "icon": "globe",
       "label": "瀏覽器",
       "sublabel": "HTTP 請求",
-      "explanation": "外部的 HTTP 用戶端。請求進入 Koa 後，先經過全域中介層，再交給 koa-router 比對路由。目前 app/router 還沒有任何路由，所以 GET / 會落到兜底的 \"*\" 路由，被 302 導回 /，形成無限重新導向（瀏覽器顯示 ERR_TOO_MANY_REDIRECTS）。等里程碑 1 加上首頁路由後就會正常。",
+      "explanation": "外部的 HTTP 用戶端。請求依序經過全域中介層：koa-static（只開放 app/public）→ nunjucks → bodyparser → errorHandler → apiSignVerify（只檢查 /api/）→ apiParamsVerify，再交給 koa-router。GET /view/page1 渲染 app/view/output/entry.page1.tpl；GET /api/project/list 需要簽名；未匹配的 GET 302 導回 homePage。",
       "row": 2,
       "col": 4,
+      "size": [
+        210,
+        84
+      ]
+    },
+    {
+      "id": "globalmw",
+      "type": "backend",
+      "icon": "filter",
+      "label": "app/middleware.js",
+      "sublabel": "全域中介層 · 在 router 之前",
+      "detail": "koa-static → nunjucks → bodyparser → errorHandler → apiSignVerify → apiParamsVerify",
+      "explanation": "全域中介層的註冊檔，在 6 個 loader 之後、router 之前由 start() 載入。start() 先用 fs.existsSync 判斷檔案是否存在，存在才 require，不包 try/catch，所以檔案裡的錯誤會讓啟動失敗，而不是被當成「沒有檔案」。依序 app.use：koa-static（app/public）、koa-nunjucks-2（模板根目錄 app/view）、koa-bodyparser，以及 app.middlewares 裡的 errorHandler、apiSignVerify、apiParamsVerify。",
+      "row": 4,
+      "col": 3,
       "size": [
         210,
         84
@@ -221,7 +236,7 @@
       "id": "c-env",
       "from": "core",
       "to": "env",
-      "label": "app.env = env()"
+      "label": "app.$env = env()"
     },
     {
       "id": "c-l1",
@@ -328,7 +343,19 @@
       "id": "c-req",
       "from": "browser",
       "to": "koa",
-      "label": "GET /"
+      "label": "GET /view/:page · /api/*"
+    },
+    {
+      "id": "c-gmw",
+      "from": "core",
+      "to": "globalmw",
+      "label": "existsSync → require"
+    },
+    {
+      "id": "m-gmw",
+      "from": "globalmw",
+      "to": "koa",
+      "label": "app.use ×6"
     }
   ],
   "cards": [
@@ -336,24 +363,25 @@
       "dot": "cyan",
       "title": "載入順序",
       "items": [
-        "middleware → router-schema → controller → service → config → extend → router",
-        "config 排第 5，前 4 個 loader 執行時還拿不到 app.config（P2）"
+        "config → middleware → router-schema → controller → service → extend → app/middleware.js → router",
+        "config 最先載入，其他模組建立時就能讀 app.config"
       ]
     },
     {
       "dot": "amber",
       "title": "失敗與防護",
       "items": [
-        "app/middlewares/index.js 載入失敗一律只印 there is no middleware file",
-        "extend 撞名（name in app）時印錯並跳過該檔，不會蓋掉 app.listen",
-        "router-schema 有檔案時會 TypeError（P2，尚未修）"
+        "base loader 與 app/middleware.js 沒有 try/catch：模組壞掉就啟動失敗",
+        "config、router-schema、router 逐檔 try/catch：失敗只印 [exception] 後繼續",
+        "extend 撞名（name in app）時跳過，不會蓋掉 app.listen"
       ]
     },
     {
       "dot": "rose",
-      "title": "目前的請求結果",
+      "title": "請求與靜態資源",
       "items": [
-        "尚無 / 路由：GET / 落到兜底 \"*\" → 302 回 / → 無限重新導向"
+        "模板在 app/view/output，不對外開放；app/public 只放靜態資源",
+        "未匹配的 GET → 302 導回 homePage"
       ]
     }
   ]

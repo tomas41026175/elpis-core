@@ -47,8 +47,8 @@ module.exports = {
     app.businessPath = path.resolve(app.baseDir, `app`);
 
     // Step 3: Initialize environment configuration
-    app.env = env();
-    console.log(`-- [start] env: ${app.env.get()} --`);
+    app.$env = env();
+    console.log(`-- [start] env: ${app.$env.get()} --`);
 
     // Step 4: Define module loading order
     // Note: Order is important for proper initialization

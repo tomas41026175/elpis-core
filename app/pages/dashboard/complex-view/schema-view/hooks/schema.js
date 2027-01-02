@@ -9,6 +9,8 @@ export const useSchema = () => {
   const api = ref("");
   const tableSchema = ref({});
   const tableConfig = ref({});
+  const searchSchema = ref({});
+  const searchConfig = ref({});
 
   // construct schemaConfig for schemaView
   const buildData = () => {
@@ -28,10 +30,25 @@ export const useSchema = () => {
 
       tableSchema.value = {};
       tableConfig.value = undefined;
+      searchSchema.value = {};
+      searchConfig.value = undefined;
 
       nextTick(() => {
+        //construct table schema & table config
         tableSchema.value = buildDtoSchema(configSchema, "table");
         tableConfig.value = sConfig.tableConfig;
+
+        //construct search schema & search config
+        const dtoSearchSchema = buildDtoSchema(configSchema, "search");
+
+        //handle key in query params
+        for (const key in dtoSearchSchema.properties) {
+          if (route.query[key] !== undefined) {
+            dtoSearchSchema.properties[key].option.default = route.query[key];
+          }
+        }
+        searchSchema.value = dtoSearchSchema;
+        searchConfig.value = sConfig.searchConfig;
       });
     }
   };
@@ -83,5 +100,7 @@ export const useSchema = () => {
     api,
     tableSchema,
     tableConfig,
+    searchSchema,
+    searchConfig,
   };
 };

@@ -28,6 +28,7 @@ module.exports = {
               tableOption: {
                 width: 200,
               },
+              searchOption: { comType: "input" },
             },
             price: {
               type: "number",

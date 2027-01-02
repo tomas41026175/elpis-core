@@ -46,7 +46,7 @@ const schemaTableRef = ref();
  * Run a header or row button: handled here when EventHandlerMap knows its
  * eventKey, otherwise passed up as `operate`.
  *
- * @param {{ btnConfig: { eventKey: string, eventOptions?: object }, rowData?: Record<string, any> }} payload
+ * @param {{ btnConfig: { eventKey: string, eventOption?: object }, rowData?: Record<string, any> }} payload
  *   rowData is only set for row buttons
  */
 const operationHandler = ({ btnConfig, rowData }) => {
@@ -61,8 +61,8 @@ const operationHandler = ({ btnConfig, rowData }) => {
 };
 
 const removeData = async ({ btnConfig, rowData }) => {
-  // 1. params lives in eventOptions, not on btnConfig
-  const params = btnConfig?.eventOptions?.params;
+  // 1. params lives in eventOption, not on btnConfig
+  const params = btnConfig?.eventOption?.params;
   const removeKey = params && Object.keys(params)[0];
   const paramValue = removeKey && params[removeKey];
 

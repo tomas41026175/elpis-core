@@ -81,7 +81,7 @@ module.exports = {
             {
               label: "新增商品",
               eventKey: "showComponent",
-              eventOptions: {
+              eventOption: {
                 comName: "createForm",
               },
               type: "primary",
@@ -92,7 +92,7 @@ module.exports = {
             {
               label: "修改",
               eventKey: "showComponent",
-              eventOptions: {
+              eventOption: {
                 comName: "editForm",
               },
               type: "warning",
@@ -101,7 +101,7 @@ module.exports = {
               label: "刪除",
               eventKey: "remove",
               type: "danger",
-              eventOptions: {
+              eventOption: {
                 params: {
                   product_id: "schema::product_id",
                 },

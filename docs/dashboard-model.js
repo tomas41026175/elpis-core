@@ -8,7 +8,7 @@
  * @property {{ menu: MenuItem[] }} [siderConfig]
  * @property {{ path: string }} [iframeConfig]
  * @property {{ path: string }} [customConfig]
- * @property {{ api: string, schema: object, tableConfig?: object, searchConfig?: object }} [schemaConfig]
+ * @property {{ api: string, schema: object, tableConfig?: object, searchConfig?: object, componentConfig?: object }} [schemaConfig]
  */
 
 export default {
@@ -75,6 +75,18 @@ export default {
                 enumList: [],
 
                 // comType = dynamicSelect
+                url: "",
+              },
+              // one xxxOption per component, xxx = key in componentConfig, e.g. createForm => createFormOption
+              createFormOption: {
+                ...elementComponentConfig,
+                comType: "",
+                visible: true,
+                disabled: false,
+                default: "",
+
+                // comType === 'select'
+                enumList: [],
               },
             },
           },
@@ -84,22 +96,32 @@ export default {
             {
               label: "",
               eventKey: "",
-              eventOptions: {
+              eventOption: {
+                // eventKey ==='showComponent'
+                comName: "",
+
                 // when event key === 'remove, edit...'
                 params: {
                   //  paramKey = param's Key
-                  paramKey: rowValueKey, // rowValueKey === params value (when format === schema :xxx search pair string in table)
+                  // rowValueKey === params value (when format === schema :xxx search pair string in table) use for remove target item
+                  paramKey: rowValueKey,
                 },
               },
               ...elButtonConfig,
             },
           ],
           rowButtons: [
-            { label: "", eventKey: "", eventOptions: {}, ...elButtonConfig },
+            { label: "", eventKey: "", eventOption: {}, ...elButtonConfig },
           ],
         },
         searchConfig: {}, // search bar config
-        components: {},
+        componentConfig: {
+          createForm: {
+            title: "",
+            saveText: "",
+          },
+          // support user custom extend
+        },
       },
     },
   ],

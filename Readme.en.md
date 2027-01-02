@@ -198,4 +198,15 @@ Checked by ghooks with validate-commit-msg; `pnpm lint` also runs before each co
 - CommonJS, pnpm
 - Controllers and services must export a class; the loader instantiates it
 - Code comments and logs are in English; log format is `-- [start] xxx --` / `-- [exception] xxx --`
-- `.tpl` templates are formatted and linted with djLint (configured in `.vscode/settings.json`)
+- `.tpl` templates are formatted and linted with djLint (profile `nunjucks`)
+
+### Editor
+
+`.vscode/` is not in the repo; each developer keeps their own. For VS Code these extensions are recommended:
+
+- Prettier (`esbenp.prettier-vscode`): format on save, reads `.prettierrc.json`
+- ESLint (`dbaeumer.vscode-eslint`)
+- Vue - Official (`Vue.volar`)
+- djLint (`monosans.djlint`): map `*.tpl` to the `nunjucks` language and set the djLint profile to `nunjucks`
+
+Formatting and lint are checked by the pre-commit hook either way; the editor setup only surfaces problems earlier.

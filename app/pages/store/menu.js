@@ -13,7 +13,7 @@ import { ref } from "vue";
  * @property {{ menu: MenuItem[] }} [siderConfig] - When moduleType is "sider": items of the side menu
  * @property {{ path: string }} [iframeConfig] - When moduleType is "iframe": page shown in the iframe
  * @property {{ path?: string }} [customConfig] - When moduleType is "custom": route path of the page
- * @property {{ api: string, schema: object, tableConfig?: object, searchConfig?: object, components?: object }} [schemaConfig] - When moduleType is "schema"
+ * @property {{ api: string, schema: object, tableConfig?: object, searchConfig?: object, componentConfig?: object }} [schemaConfig] - When moduleType is "schema"
  */
 
 export const useMenuStore = defineStore("menu", () => {

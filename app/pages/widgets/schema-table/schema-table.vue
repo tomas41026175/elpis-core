@@ -78,7 +78,7 @@ import $curl from "$common/curl.js";
  * @typedef {Partial<import("element-plus").ButtonProps> & {
  *   label: string,
  *   eventKey: string,
- *   eventOptions?: Record<string, any>,
+ *   eventOption?: Record<string, any>,
  * }} ButtonConfig
  */
 

@@ -153,7 +153,7 @@ rowButtons: [
   {
     label: "刪除",
     eventKey: "remove",
-    eventOptions: { params: { product_id: "schema::product_id" } },
+    eventOption: { params: { product_id: "schema::product_id" } },
   },
 ],
 ```

@@ -1,62 +1,61 @@
 /**
  * Project Service
- * 
- * Handles project-related business logic and data operations.
+ *
+ * Reads projects from the model files (see model/index.js), loaded once at startup.
  * Inherits from BaseService for common functionality.
- * 
- * @param {import('koa').Application} app - Koa application instance
- * @returns {typeof ProjectService} ProjectService class (instantiated by the service loader)
+ *
+ * @param {import('koa')} app - Koa application instance
+ * @returns ProjectService class (instantiated by the service loader)
  */
 module.exports = (app) => {
   const BaseService = require("./base")(app);
+  const modelList = require("../../model/index.js")(app);
 
   /**
    * Project data access. Mounted as `app.service.project`.
-   *
-   * @class
-   * @extends BaseService
    */
-  class ProjectService extends BaseService {
+  return class ProjectService extends BaseService {
     /**
-     * Get Project List
+     * Get one project, already merged with its model.
      *
-     * Retrieves a list of all projects with their details.
-     * Currently returns mock data and takes no filter params.
-     *
-     * @returns {Promise<Array<{id: number, name: string, description: string, createdAt: string, updatedAt: string}>>} Project list
-     * 
-     * @example
-     * const projects = await projectService.getList();
-     * // Returns: [{ id: 1, name: "Project 1", ... }, ...]
+     * @param {object} params
+     * @param {string} params.projKey - Project key, e.g. "pdd"
+     * @returns {Promise<object | undefined>} Project config, undefined when no project has this key
      */
-    async getList() {
-      // Return mock project data
-      // In a real application, this would query a database
-      return [
-        {
-          id: 1,
-          name: "Project 1",
-          description: "Description 1",
-          createdAt: "2021-01-01",
-          updatedAt: "2021-01-01",
-        },
-        {
-          id: 2,
-          name: "Project 2",
-          description: "Description 2",
-          createdAt: "2021-01-01",
-          updatedAt: "2021-01-01",
-        },
-        {
-          id: 3,
-          name: "Project 3",
-          description: "Description 3",
-          createdAt: "2021-01-01",
-          updatedAt: "2021-01-01",
-        },
+    async get({ projKey }) {
+      return modelList.find(({ project }) => project[projKey])?.project[
+        projKey
       ];
     }
-  }
 
-  return ProjectService;
+    /**
+     * Get the projects of the model that owns projKey,
+     * or every project when projKey is not given.
+     *
+     * @param {object} params
+     * @param {string} [params.projKey] - Key of any project in the model, e.g. "pdd"
+     * @returns {Promise<object[]>} Project configs, empty when no project has this key
+     */
+    async getList({ projKey }) {
+      return modelList.reduce((preList, modelItem) => {
+        const { project } = modelItem;
+
+        if (projKey && !project[projKey]) return preList;
+
+        for (const pKey in project) {
+          preList.push(project[pKey]);
+        }
+        return preList;
+      }, []);
+    }
+
+    /**
+     * Get every model together with its projects.
+     *
+     * @returns {Promise<Array<{ model: object, project: Record<string, object> }>>} Projects are keyed by project key
+     */
+    async getModelList() {
+      return modelList;
+    }
+  };
 };

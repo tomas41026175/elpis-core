@@ -6,7 +6,8 @@ const { sep } = path;
  *
  * Loads `config/config.default.js`, then overrides it with the config file
  * of the current env (`app.$env.get()`), and mounts the result on `app.config`.
- * A missing file only logs an exception and falls back to `{}`.
+ * A file that cannot be loaded falls back to `{}` and logs an exception. The log
+ * always says the file is missing, even when the real cause is an error inside it.
  *
  * | _ENV       | env config file           |
  * | ---------- | ------------------------- |
@@ -14,7 +15,7 @@ const { sep } = path;
  * | beta       | config/config.beta.js     |
  * | production | config/config.prod.js     |
  *
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {void}
  *
  * @example
@@ -23,21 +24,20 @@ const { sep } = path;
  * // app.config               => { env: "local", port: 8080 }
  */
 module.exports = (app) => {
-  // find config file
+  // config lives in the project root, not in app/
   const configPath = path.resolve(app.baseDir, `.${sep}config`);
 
-  // get default config file
+  // shared by every env
   let defaultConfig = {};
   try {
-    defaultConfig = require(path.resolve(
-      configPath,
-      `.${sep}config.default.js`
-    ));
+    defaultConfig = require(
+      path.resolve(configPath, `.${sep}config.default.js`),
+    );
   } catch (error) {
     console.error(`-- [exception] there is no default config file --`);
   }
 
-  // get env.config
+  // current env, overrides the default
   let envConfig = {};
   try {
     if (app.$env.isLocal()) {
@@ -45,10 +45,7 @@ module.exports = (app) => {
     } else if (app.$env.isBeta()) {
       envConfig = require(path.resolve(configPath, `.${sep}config.beta.js`));
     } else if (app.$env.isProduction()) {
-      envConfig = require(path.resolve(
-        configPath,
-        `.${sep}config.prod.js`
-      ));
+      envConfig = require(path.resolve(configPath, `.${sep}config.prod.js`));
     }
   } catch (error) {
     console.error(`-- [exception] there is no env config file --`);

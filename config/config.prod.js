@@ -1,5 +1,5 @@
 const config = {
-    env: "production",
+  env: "production",
 };
 
 module.exports = config;

@@ -1,0 +1,12 @@
+node_modules/
+pnpm-lock.yaml
+logs/
+app/public/dist/
+# vendored third-party files
+app/public/static/
+app/view/output/
+articles/
+notes/
+.archify/
+.claude/
+CLAUDE.md

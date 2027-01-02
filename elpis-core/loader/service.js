@@ -9,7 +9,7 @@ const loadModules = require("./base");
  * Each service file must export `(app) => class`; the loader calls it
  * with `app` and does `new` on the returned class.
  *
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {void}
  *
  * @example

@@ -3,6 +3,7 @@
     "eslint:recommended",
     "plugin:vue/base",
     "plugin:vue/recommended",
+    "prettier"
   ],
   "plugins": ["vue"],
   "env": {
@@ -46,11 +47,18 @@
     "arrow-parens": "off",
     "vue/multi-word-component-names": "off",
     "vue/valid-v-for": "off",
+    "vue/no-v-for-template-key": "off",
     "vue/no-multiple-template-root": "off"
   },
   "globals": {
     "$": true,
     "axios": true,
     "Vue": true
-  }
+  },
+  "overrides": [
+    {
+      "files": ["test/**/*.js"],
+      "env": { "mocha": true }
+    }
+  ]
 }

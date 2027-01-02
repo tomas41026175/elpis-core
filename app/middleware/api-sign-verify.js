@@ -2,7 +2,7 @@ const md5 = require("md5");
 
 /**
  * API Signature Verification Middleware
- * 
+ *
  * Verifies API requests by comparing the `s_sign` header with
  * md5(`${signKey}_${s_t}`) and rejecting timestamps older than 10 minutes.
  * md5 of a shared key is a light anti-tamper check, not strong cryptography.
@@ -15,7 +15,7 @@ const md5 = require("md5");
  * On failure responds HTTP 200 with
  * `{ success: false, message: "signature not correct!!! or timestamp is expired", code: 445 }`.
  *
- * @param {import('koa').Application} app - Koa application instance
+ * @param {import('koa')} app - Koa application instance
  * @returns {import('koa').Middleware} Koa middleware function
  *
  * @example
@@ -39,7 +39,9 @@ module.exports = (app) => {
     // the key is hardcoded and also shipped in the page bundle; move it to config before real use
     const signKey = "saiudbiqwbiwbdlibdliwq";
     const expectedSignature = md5(`${signKey}_${st}`);
-    app.logger.info(`[${method} ${path}] signature: ${expectedSignature}, timestamp: ${st}`);
+    app.logger.info(
+      `[${method} ${path}] signature: ${expectedSignature}, timestamp: ${st}`,
+    );
 
     // Step 4: Validate signature and timestamp
     if (

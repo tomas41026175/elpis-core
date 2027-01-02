@@ -13,26 +13,26 @@ const configLoader = require("./loader/config");
 
 /**
  * Elpis Core Framework
- * 
+ *
  * Main application framework that initializes and configures a Koa-based
  * web application with modular architecture.
- * 
+ *
  * @module elpis-core
  */
 module.exports = {
   /**
    * Start Elpis Application
-   * 
+   *
    * Initializes the Koa application and loads all necessary modules
    * in the correct order.
-   * 
+   *
    * @param {Object} [options={}] - Application configuration options, mounted as `app.options`
    * @param {string} [options.name] - Application name, passed to page templates (default: "Elpis")
-   * @param {string} [options.homePage="/"] - Redirect target for unmatched routes and missing templates
+   * @param {string} [options.homePage] - Redirect target for unmatched routes and missing templates; without it they answer 404
    * @param {number} [options.port] - Server port (fallback: `process.env.PORT`, then 8080)
    * @param {string} [options.host] - Server host (fallback: `process.env.IP`, then "0.0.0.0")
-   * @returns {void}
-   * 
+   * @returns {import('koa')} The Koa app, e.g. for supertest
+   *
    * @example
    * const elpis = require('./elpis-core');
    * elpis.start({ port: 3000, homePage: '/dashboard' });
@@ -69,7 +69,10 @@ module.exports = {
     });
 
     // Step 6: Global middleware, after all modules are ready and before router
-    const globalMiddlewarePath = path.resolve(app.businessPath, "middleware.js");
+    const globalMiddlewarePath = path.resolve(
+      app.businessPath,
+      "middleware.js",
+    );
     if (fs.existsSync(globalMiddlewarePath)) {
       // no try/catch: a bug in the file must surface, not look like a missing file
       require(globalMiddlewarePath)(app);
@@ -91,5 +94,7 @@ module.exports = {
     } catch (error) {
       console.error("-- [exception] server failed to start --", error);
     }
+
+    return app;
   },
 };

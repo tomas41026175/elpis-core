@@ -7,10 +7,10 @@ const glob = require("fast-glob");
 const Components = require("unplugin-vue-components/webpack");
 const { ElementPlusResolver } = require("unplugin-vue-components/resolvers");
 
-/**
- * Dynamic construct page entries and htmlWebpackPluginList
- */
+// Every app/pages/<page>/entry.<name>.js becomes one webpack entry and one .tpl file
+/** @type {Record<string, string>} Entry name => absolute file path, e.g. "entry.project-list" */
 const pageEntries = {};
+/** @type {HtmlWebpackPlugin[]} One plugin per entry, each emits a .tpl */
 const htmlWebpackPluginList = [];
 
 // relative pattern + cwd: an absolute pattern from path.resolve has "\\" on Windows, which glob reads as escapes
@@ -19,40 +19,35 @@ glob
   .sync("**/entry.*.js", { cwd: pagesPath, absolute: true })
   .forEach((file) => {
     const entryName = path.basename(file, ".js");
-    // construct entry
     pageEntries[entryName] = file;
-    // construct output static page
     htmlWebpackPluginList.push(
       new HtmlWebpackPlugin({
-        // final template output path
+        // the .tpl that koa renders for GET /view/<name>
         filename: path.resolve(
           process.cwd(),
           "./app/view/output/", // nunjucks root is app/view, outside the static dir
           `${entryName}.tpl`,
         ),
-        // target template file
+        // shared html shell
         template: path.resolve(process.cwd(), "./app/view/entry.tpl"),
-        // only include page chunk
+        // only this page's bundles
         chunks: [entryName],
       }),
     );
   });
 
 /**
- * Base webpack build configuration
- * Used for bundling frontend assets with Vue single-file component support
+ * Webpack config shared by dev and prod.
+ * mode, output and devtool are set per env (webpack.dev.js / webpack.prod.js).
+ *
+ * @type {import('webpack').Configuration}
  */
 module.exports = {
-  // mode, output and devtool are set per env (webpack.dev.js / webpack.prod.js)
-
-  // Entry point configuration - specifies the starting file for webpack bundling
-  // Set to JavaScript entry files that create Vue app instances and mount them
+  // one entry per page, each creates and mounts its own Vue app
   entry: pageEntries,
 
-  // Module resolution configuration - defines how to handle different file types
+  // how each file type is processed; loaders in `use` run from last to first
   module: {
-    // Loader rules array - tells webpack how to process specific file types
-    // Examples: .vue files need vue-loader, .js files need babel-loader
     rules: [
       {
         test: /\.vue$/,
@@ -94,10 +89,10 @@ module.exports = {
     ],
   },
 
-  // Path resolution configuration - sets module resolution rules
-  // Includes aliases, file extension resolution order, module search paths, etc.
+  // how import paths are resolved
   resolve: {
     extensions: [".js", ".vue", ".less", ".css"],
+    // keep in sync with "paths" in jsconfig.json (editor resolution)
     alias: {
       $pages: path.resolve(process.cwd(), "./app/pages"),
       $common: path.resolve(process.cwd(), "./app/pages/common"),
@@ -106,13 +101,9 @@ module.exports = {
     },
   },
 
-  // Plugins array - tools that extend webpack functionality
-  // Examples: HTML generation, CSS extraction, environment variable injection, etc.
   plugins: [
-    // required for handle .vue files
-    // copy defined rules to .vue file script tag
-    // example:
-    //   test: /\.js$/,
+    // required by vue-loader: applies the rules above to the blocks inside .vue files,
+    // e.g. the /\.js$/ rule to <script> and the /\.less$/ rule to <style lang="less">
     new VueLoaderPlugin(),
     // Element Plus on demand: components used in templates are imported with their css,
     // so only what the pages use ends up in the bundle (instead of app.use(ElementPlus))
@@ -121,7 +112,7 @@ module.exports = {
       dts: false,
     }),
 
-    // defined global variable
+    // compile-time constants that Vue expects to be defined
     new webpack.DefinePlugin({
       __VUE_OPTIONS_API__: "true", // support vue options api
       __VUE_PROD_DEVTOOLS__: "false", // disable vue prod devtools
@@ -131,16 +122,12 @@ module.exports = {
     ...htmlWebpackPluginList,
   ],
 
-  // Optimization configuration - controls bundling optimization behavior
-  // Includes tree shaking (removing unused code), code splitting,
-  // caching optimization, compression, and other performance-related settings
   optimization: {
     /**
-     * bundle js to 3 types
-     * 1. vendor: third lib, deps on version update
-     * 2. common: business component shared code, less change
-     * 3. entry.{page}: page-specific business code that differs per entry, changes often
-     * goal: separate code by how often it changes, so browsers keep caching what didn't change
+     * Split js by how often it changes, so browsers keep caching what didn't change:
+     * 1. vendor: third-party code, changes only when a dependency is updated
+     * 2. common: our own code shared by several pages, changes sometimes
+     * 3. entry.{page}: code of a single page, changes often
      */
     splitChunks: {
       chunks: "all", // split both sync and async modules
@@ -157,6 +144,7 @@ module.exports = {
         },
         common: {
           // shared business modules
+          test: /[\\/]app[\\/]pages[\\/](common|widgets)[\\/]/, // only our shared folders
           name: "common", // chunk name
           minChunks: 2, // shared once used by at least 2 chunks
           minSize: 1, // min chunk size in bytes to split
@@ -165,7 +153,7 @@ module.exports = {
         },
       },
     },
-    // webpack runtime generatore code bundle to runtime.js
+    // put webpack's runtime in its own file per entry, so it doesn't change the hash of the page code
     runtimeChunk: true,
   },
 };

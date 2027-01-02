@@ -9,7 +9,7 @@
  *   isLocal: () => boolean,
  *   isBeta: () => boolean,
  *   isProduction: () => boolean
- * }} Environment helper, mounted as `app.env`
+ * }} Environment helper, mounted as `app.$env` (`app.env` is Koa's own NODE_ENV string)
  *
  * @example
  * const env = require("./env")();

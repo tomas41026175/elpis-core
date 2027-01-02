@@ -18,7 +18,7 @@ const log4js = require("log4js");
 module.exports = (app) => {
   let logger;
 
-  if (app.env.isLocal()) {
+  if (app.$env.isLocal()) {
     // print log to console
     logger = console;
   } else {

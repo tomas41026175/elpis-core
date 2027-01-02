@@ -5,7 +5,7 @@ const { sep } = path;
  * Config Loader
  *
  * Loads `config/config.default.js`, then overrides it with the config file
- * of the current env (`app.env.get()`), and mounts the result on `app.config`.
+ * of the current env (`app.$env.get()`), and mounts the result on `app.config`.
  * A missing file only logs an exception and falls back to `{}`.
  *
  * | _ENV       | env config file           |
@@ -40,11 +40,11 @@ module.exports = (app) => {
   // get env.config
   let envConfig = {};
   try {
-    if (app.env.isLocal()) {
+    if (app.$env.isLocal()) {
       envConfig = require(path.resolve(configPath, `.${sep}config.local.js`));
-    } else if (app.env.isBeta()) {
+    } else if (app.$env.isBeta()) {
       envConfig = require(path.resolve(configPath, `.${sep}config.beta.js`));
-    } else if (app.env.isProduction()) {
+    } else if (app.$env.isProduction()) {
       envConfig = require(path.resolve(
         configPath,
         `.${sep}config.prod.js`

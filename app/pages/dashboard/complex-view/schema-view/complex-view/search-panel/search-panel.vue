@@ -25,7 +25,7 @@ const onReset = () => emit("search", {});
 
 <style lang="less" scoped>
 .search-panel {
-  margin: 10px;
+  margin: 10px 10px 0px 10px;
 
   :deep(.el-card_body) {
     padding-bottom: 2px;

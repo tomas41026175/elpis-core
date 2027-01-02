@@ -109,6 +109,12 @@ module.exports = {
             },
           ],
         },
+        componentConfig: {
+          createForm: {
+            title: "新增商品",
+            saveText: "新增商品",
+          },
+        },
       },
     },
     {

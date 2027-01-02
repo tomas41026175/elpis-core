@@ -8,9 +8,12 @@ export const useSchema = () => {
 
   const api = ref("");
   const tableSchema = ref({});
-  const tableConfig = ref({});
+  const tableConfig = ref();
   const searchSchema = ref({});
-  const searchConfig = ref({});
+  const searchConfig = ref();
+
+  // { [comName]: { schema, config } }, one item per key in componentConfig
+  const components = ref({});
 
   // construct schemaConfig for schemaView
   const buildData = () => {
@@ -32,6 +35,7 @@ export const useSchema = () => {
       tableConfig.value = undefined;
       searchSchema.value = {};
       searchConfig.value = undefined;
+      components.value = {};
 
       nextTick(() => {
         //construct table schema & table config
@@ -49,6 +53,32 @@ export const useSchema = () => {
         }
         searchSchema.value = dtoSearchSchema;
         searchConfig.value = sConfig.searchConfig;
+
+        //construct components = { comKey: {schema, config}}
+        const { componentConfig } = sConfig;
+        if (componentConfig && Object.keys(componentConfig).length > 0) {
+          const dtoComponents = {};
+
+          for (const comName in componentConfig) {
+            dtoComponents[comName] = {
+              schema: buildDtoSchema(configSchema, comName),
+              config: componentConfig[comName], //componentConfig[comName]  ex: createForm...
+            };
+          }
+
+          // output
+          // dtoComponents = {
+          //   createForm: {
+          //     schema: {},
+          //     config: {
+          //       title: "",
+          //       saveText: "",
+          //     },
+          //   },
+          // }
+
+          components.value = dtoComponents;
+        }
       });
     }
   };
@@ -64,9 +94,9 @@ export const useSchema = () => {
 
     for (const key in _schema.properties) {
       const props = _schema.properties[key];
-      const option = props[`${comName}Option`];
 
       // skip fields this component does not use
+      const option = props[`${comName}Option`];
       if (option) {
         const dtoProps = {};
         // copy every prop except the xxxOption ones into dtoProps
@@ -76,6 +106,12 @@ export const useSchema = () => {
           }
         }
         dtoProps.option = option;
+
+        // mark the fields listed in the schema's `required`
+        if (_schema.required?.includes(key)) {
+          dtoProps.option.required = true;
+        }
+
         dtoSchema.properties[key] = dtoProps;
       }
     }
@@ -102,5 +138,6 @@ export const useSchema = () => {
     tableConfig,
     searchSchema,
     searchConfig,
+    components,
   };
 };
